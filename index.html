@@ -22,16 +22,17 @@ nav a:hover{color:var(--gold)}
 .hero h1{font-size:clamp(34px,5vw,60px);line-height:1.08;margin:16px 0}
 .hero h2{font-size:clamp(19px,3vw,27px);letter-spacing:2px;margin:0 0 18px}
 .hero p{max-width:620px;color:#e5e9ef;font-size:17px;line-height:1.8}
-button,.btn{display:inline-block;background:linear-gradient(135deg,#f0d58e,#c69b42);color:var(--navy);border:0;padding:14px 22px;border-radius:7px;font-weight:800;cursor:pointer;text-decoration:none;box-shadow:0 8px 20px #c69b4233}
+button,.btn{display:inline-block;background:linear-gradient(135deg,#f0d58e,#c69b42);color:var(--navy);border:0;padding:14px 22px;border-radius:7px;font-weight:800;cursor:pointer;text-decoration:none;box-shadow:0 8px 20px #c69b4233;margin:5px 5px 5px 0}
 button:hover,.btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+button:disabled{opacity:.6;cursor:not-allowed}
 section{padding:65px 7%}
 .section-title{text-align:center;color:var(--navy);font-size:clamp(25px,3vw,34px);margin:0 0 30px}
 .intro{max-width:900px;margin:auto;text-align:center;font-size:17px;line-height:1.8;color:#526075}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
 .card{background:#fff;padding:26px;border:1px solid #e9e2d2;border-radius:16px;box-shadow:0 10px 30px #08172e12;transition:.25s}
-.card:hover{transform:translateY(-7px);box-shadow:0 18px 38px #08172e20}
+.card:hover{transform:translateY(-5px);box-shadow:0 18px 38px #08172e20}
 .card h3{color:#a77d28;margin-top:0}
-.card p{color:#596579;line-height:1.7}
+.card p{color:#596579;line-height:1.7;overflow-wrap:anywhere}
 .community{background:var(--cream)}
 .feature-band{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;text-align:center;padding:48px 7%}
 .feature-band h2{font-size:30px;margin:0 0 12px}
@@ -63,7 +64,7 @@ footer .logo{margin-bottom:8px}
 <header>
   <div class="logo">TRUST<span class="gold">MEET</span></div>
   <nav>
-    <a href="#home">Home</a><a href="#about">About</a><a href="#community">Community</a><a href="#account">Join / Login</a>
+    <a href="#home">Home</a><a href="#about">About</a><a href="#community">Community</a><a href="#directory">Business Directory</a><a href="#account">Join / Login</a>
   </nav>
 </header>
 
@@ -98,6 +99,13 @@ footer .logo{margin-bottom:8px}
     <div class="card"><h3>Wholesalers</h3><p>Connect with buyers and business partners.</p></div>
     <div class="card"><h3>Entrepreneurs</h3><p>Grow your professional business network.</p></div>
   </div>
+</section>
+
+<section id="directory">
+  <h2 class="section-title">Business Directory</h2>
+  <p class="intro">Discover businesses that have chosen to be visible on TrustMeet.</p>
+  <div id="directoryMessage" class="notice">Loading public business listings...</div>
+  <div id="directoryCards" class="cards"></div>
 </section>
 
 <section id="account">
@@ -150,6 +158,9 @@ footer .logo{margin-bottom:8px}
     <label>Products & Services</label><textarea id="editProducts" maxlength="1000" placeholder="List your products and services"></textarea>
     <label>Business Location</label><input id="editLocation" type="text" maxlength="200" placeholder="Business address or area">
     <button type="button" onclick="saveProfile()">Save Profile</button>
+    <button type="button" onclick="publishBusiness()">Make My Business Public</button>
+    <button type="button" class="secondary" onclick="hideBusiness()">Hide My Business</button>
+    <p class="small">Your business is private in the directory until you choose to publish it. Public listings show business details only, not your email or personal account information.</p>
     <button type="button" class="secondary" onclick="logOut()">Logout</button>
     <p id="profileMessage" role="status"></p>
   </div>
@@ -163,8 +174,7 @@ footer .logo{margin-bottom:8px}
 </footer>
 
 <script>
-// Supabase project connection. The publishable key is intended for browser use.
-// Keep database Row Level Security (RLS) enabled. Never put a service_role key here.
+// Browser-safe Supabase publishable key. Never use a service_role or secret key here.
 const SUPABASE_URL = "https://xwpfcteijaapvspymnii.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XSoYOWd138rWlrHm7iRVIw_naiYZF9D";
 
@@ -226,6 +236,51 @@ async function saveProfile(){
   if(error)return message("profileMessage","Save error: "+error.message);
   showMemberPanel(profile);message("profileMessage","Profile saved successfully.");
 }
+
+async function publishBusiness(){
+  if(!currentUser)return message("profileMessage","Please login again.");
+  const listing={
+    user_id:currentUser.id,
+    business_name:$("editBusiness").value.trim(),
+    member_type:$("editType").value,
+    city:$("editCity").value.trim(),
+    business_category:$("editCategory").value.trim(),
+    business_description:$("editDescription").value.trim(),
+    products_services:$("editProducts").value.trim(),
+    is_public:true
+  };
+  if(!listing.business_name||!listing.city)return message("profileMessage","Business name aur city zaroor bharein.");
+  message("profileMessage","Publishing business...");
+  const {error}=await db.from("business_directory").upsert(listing,{onConflict:"user_id"});
+  if(error)return message("profileMessage","Publish error: "+error.message);
+  message("profileMessage","Your business is now public in the directory.");
+  loadDirectory();
+}
+async function hideBusiness(){
+  if(!currentUser)return message("profileMessage","Please login again.");
+  const {error}=await db.from("business_directory").update({is_public:false}).eq("user_id",currentUser.id);
+  if(error)return message("profileMessage","Hide error: "+error.message);
+  message("profileMessage","Your business is hidden from the directory.");
+  loadDirectory();
+}
+async function loadDirectory(){
+  const box=$("directoryCards"),msg=$("directoryMessage");
+  if(!box||!msg)return;
+  const {data,error}=await db.from("business_directory")
+    .select("business_name,member_type,city,business_category,business_description,products_services")
+    .eq("is_public",true).order("created_at",{ascending:false});
+  if(error){msg.textContent="Directory loading error: "+error.message;return}
+  box.replaceChildren();
+  if(!data||data.length===0){msg.textContent="Abhi koi public business listing nahi hai.";return}
+  msg.textContent=data.length+" public business listing(s)";
+  data.forEach(item=>{
+    const card=document.createElement("div");card.className="card";
+    const title=document.createElement("h3");title.textContent=item.business_name||"Business";
+    const meta=document.createElement("p");meta.textContent=[item.member_type,item.business_category,item.city].filter(Boolean).join(" • ");
+    const desc=document.createElement("p");desc.textContent=item.business_description||item.products_services||"Business details not provided.";
+    card.append(title,meta,desc);box.append(card);
+  });
+}
 async function logOut(){
   const {error}=await db.auth.signOut();
   if(error)return message("profileMessage","Logout error: "+error.message);
@@ -237,7 +292,8 @@ async function checkSession(){
   if(data.session){currentUser=data.session.user;await loadProfile(currentUser)}
 }
 checkSession();
+loadDirectory();
 </script>
 </body>
-  </html>
-      
+   </html>
+ 
