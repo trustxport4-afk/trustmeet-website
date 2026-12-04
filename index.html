@@ -406,6 +406,7 @@ const SUPABASE_URL = "https://xwpfcteijaapvspymnii.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XSoYOWd138wRlrHm7iRVIw_naiYZF9D";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  console.log("TrustMeet Supabase:", window.supabase ? "Library Loaded" : "Library Missing");
 let currentUser = null;
 let activeBusiness = null;
 let isSuperAdmin = false;
