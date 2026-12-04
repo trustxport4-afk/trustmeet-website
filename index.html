@@ -110,7 +110,7 @@ footer .logo{margin-bottom:8px}
 .verification-meta{font-size:13px;color:#647086;line-height:1.7}
 .verification-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .verification-actions button{margin:0}
-.status-chip{display:inline-block;padding:5px 10px;border-radius:20px;background:#f2e7c9;color:#634b17;font-size:12px;font-weight:800}
+.status-chip{display:inline-block;padding:5px 10px;border-radius:20px;background:#f2e7c9;color:#634b17;font-size:12px;font-weight:800}.verification-note{white-space:pre-wrap;background:#f7f8fb;border-radius:8px;padding:10px;margin-top:10px;color:#344158}.verification-card textarea{max-width:100%}
 
 </style>
 </head>
@@ -254,7 +254,7 @@ footer .logo{margin-bottom:8px}
     <div class="notice">Admin access active. Review submitted business details carefully before changing a verification status.</div>
     <div class="filter-grid">
       <select id="verificationStatusFilter" aria-label="Filter verification status">
-        <option value="">All statuses</option><option value="pending">Pending</option><option value="under_review">Under Review</option><option value="verified">Verified</option><option value="rejected">Rejected</option>
+        <option value="">All statuses</option><option value="pending">Pending</option><option value="under_review">Under Review</option><option value="verified">Verified</option><option value="rejected">Rejected</option><option value="more_information_required">More Information Required</option>
       </select>
       <button type="button" class="secondary" onclick="loadVerificationRequests()">Refresh Requests</button>
     </div>
@@ -316,6 +316,42 @@ footer .logo{margin-bottom:8px}
     <button type="button" onclick="publishBusiness()">Make My Business Public</button>
     <button type="button" class="secondary" onclick="hideBusiness()">Hide My Business</button>
     <p class="small">Your business is private in the directory until you choose to publish it. Public listings show business details only, not your email or personal account information.</p>
+
+    <div class="inquiry-box" id="memberVerification">
+      <h3 class="inbox-title">Business Verification (Optional)</h3>
+      <p class="inquiry-note">Verification request dena optional hai. Documents ya registration number na ho tab bhi aap Details Only option se request bhej sakte hain. Verified badge sirf TrustMeet review ke baad milega.</p>
+      <div id="verificationForm">
+        <label for="verificationBusinessName">Business Name</label>
+        <input id="verificationBusinessName" type="text" maxlength="150" placeholder="Your business name">
+        <label for="verificationBusinessType">Business Type</label>
+        <input id="verificationBusinessType" type="text" maxlength="100" placeholder="e.g. Manufacturer, Supplier, Consultant">
+        <label for="verificationCountry">Country</label>
+        <input id="verificationCountry" type="text" maxlength="100" placeholder="Country where business is registered">
+        <label for="verificationCity">City</label>
+        <input id="verificationCity" type="text" maxlength="100" placeholder="Business city">
+        <label for="verificationMethod">Registration / Verification Type</label>
+        <select id="verificationMethod">
+          <option value="DETAILS_ONLY">I do not want to provide documents</option>
+          <option value="GSTIN">GSTIN</option>
+          <option value="UDYAM">UDYAM</option>
+          <option value="SHOP_LICENSE">Shop License</option>
+          <option value="COMPANY_REGISTRATION">Company Registration</option>
+          <option value="TRADE_LICENSE">Trade License</option>
+          <option value="VAT">VAT</option>
+          <option value="BUSINESS_REGISTRATION">Business Registration</option>
+          <option value="OTHER">Other</option>
+        </select>
+        <label for="verificationReference">Registration Number (optional)</label>
+        <input id="verificationReference" type="text" maxlength="150" placeholder="Leave blank if you do not wish to share">
+        <button id="submitVerificationButton" type="button" onclick="submitVerificationRequest()">Submit Optional Verification Request</button>
+        <p id="memberVerificationMessage" class="catalogue-status" role="status"></p>
+      </div>
+      <h3 class="inbox-title" style="margin-top:22px">My Verification Status &amp; History</h3>
+      <p class="inquiry-note">Aap sirf apni requests aur unka latest review status dekh sakte hain.</p>
+      <button type="button" class="secondary" onclick="loadMyVerificationRequests()">Refresh Verification Status</button>
+      <div id="myVerificationRequests" aria-live="polite">Loading your verification status...</div>
+    </div>
+
     <div class="inquiry-box" id="memberInbox">
       <h3 class="inbox-title">Business Inquiry Inbox</h3>
       <p class="inquiry-note">Yahan aapko received aur sent inquiries dikhengi. Sirf aap aur doosra participant inquiry padh sakte hain.</p>
@@ -391,6 +427,10 @@ function showMemberPanel(profile){
   $("viewDescription").textContent=profile.business_description||"-";$("viewCategory").textContent=profile.business_category||"-";$("viewProducts").textContent=profile.products_services||"-";$("viewLocation").textContent=profile.business_location||"-";
   $("editName").value=profile.full_name||"";$("editBusiness").value=profile.business_name||"";$("editType").value=profile.member_type||"";$("editCity").value=profile.city||"";
   $("editDescription").value=profile.business_description||"";$("editCategory").value=profile.business_category||"";$("editProducts").value=profile.products_services||"";$("editLocation").value=profile.business_location||"";
+  $("verificationBusinessName").value=profile.business_name||"";
+  $("verificationBusinessType").value=profile.member_type||"";
+  $("verificationCity").value=profile.city||"";
+  loadMyVerificationRequests();
   loadInquiries();
   setCatalogueLoginState();
   checkSuperAdminAccess();
@@ -410,6 +450,16 @@ async function checkSuperAdminAccess(){
   panel.classList.remove("hidden");
   await loadVerificationRequests();
 }
+function verificationStatusLabel(status){
+  const labels={
+    pending:"Pending",
+    under_review:"Under Review",
+    verified:"Verified",
+    rejected:"Rejected",
+    more_information_required:"More Information Required"
+  };
+  return labels[status]||status||"Pending";
+}
 function renderVerificationRequests(){
   const box=$("verificationRequestList"),msg=$("adminDashboardMessage");
   const filter=$("verificationStatusFilter").value;
@@ -420,20 +470,29 @@ function renderVerificationRequests(){
   rows.forEach(row=>{
     const card=document.createElement("article");card.className="verification-card";
     const title=document.createElement("h3");title.textContent=row.business_name||"Business name not provided";
-    const status=document.createElement("span");status.className="status-chip";status.textContent=(row.status||"pending").replaceAll("_"," ").toUpperCase();
+    const status=document.createElement("span");status.className="status-chip";status.textContent=verificationStatusLabel(row.status).toUpperCase();
     const details=document.createElement("div");details.className="verification-meta";
-    details.textContent="Business type: "+(row.business_type||"Not provided")+" • City: "+(row.city||"Not provided")+" • Method: "+(row.verification_method||"Not provided")+" • Submitted: "+(row.created_at?new Date(row.created_at).toLocaleString():"Unknown");
-    const uid=document.createElement("div");uid.className="verification-meta";uid.textContent="Member User ID: "+row.user_id;
-    card.append(title,status,details,uid);
+    details.textContent="Business type: "+(row.business_type||"Not provided")+" • Country: "+(row.country||"Not provided")+" • City: "+(row.city||"Not provided")+" • Method: "+(row.verification_method||"Not provided")+" • Submitted: "+(row.created_at?new Date(row.created_at).toLocaleString():"Unknown");
+    const reference=document.createElement("div");reference.className="verification-meta";
+    reference.textContent="Registration reference: "+(row.registration_reference||"Not provided")+" • Member User ID: "+row.user_id;
+    card.append(title,status,details,reference);
+    if(row.review_note){
+      const note=document.createElement("div");note.className="verification-note";note.textContent="Member-facing review note: "+row.review_note;card.append(note);
+    }
+    const noteLabel=document.createElement("label");noteLabel.textContent="Review note (visible to this member)";
+    const noteInput=document.createElement("textarea");noteInput.maxLength=1000;noteInput.placeholder="Explain the decision or what information is needed";
+    noteInput.value=row.review_note||"";
+    card.append(noteLabel,noteInput);
     const actions=document.createElement("div");actions.className="verification-actions";
     const makeAction=(label,nextStatus)=>{
       const btn=document.createElement("button");btn.type="button";btn.textContent=label;
-      btn.addEventListener("click",()=>updateVerificationStatus(row.id,nextStatus,btn));
+      btn.addEventListener("click",()=>updateVerificationStatus(row.id,nextStatus,noteInput.value,btn));
       actions.append(btn);
     };
     if(row.status!=="under_review")makeAction("Mark Under Review","under_review");
     if(row.status!=="verified")makeAction("Approve / Verify","verified");
     if(row.status!=="rejected")makeAction("Reject","rejected");
+    if(row.status!=="more_information_required")makeAction("More Information Required","more_information_required");
     card.append(actions);box.append(card);
   });
 }
@@ -441,21 +500,89 @@ async function loadVerificationRequests(){
   const msg=$("adminDashboardMessage"),box=$("verificationRequestList");
   if(!isSuperAdmin||!currentUser){msg.textContent="Admin access required.";box.replaceChildren();return}
   msg.textContent="Loading verification requests...";
-  const {data,error}=await db.from("verification_requests").select("id,user_id,business_name,business_type,city,verification_method,status,created_at,reviewed_at").order("created_at",{ascending:false});
+  const {data,error}=await db.from("verification_requests")
+    .select("id,user_id,business_name,business_type,country,city,verification_method,registration_reference,status,review_note,created_at,reviewed_at")
+    .order("created_at",{ascending:false});
   if(error){msg.textContent="Requests load error: "+error.message;return}
   verificationRequests=data||[];
   renderVerificationRequests();
 }
-async function updateVerificationStatus(id,status,button){
+async function updateVerificationStatus(id,status,reviewNote,button){
   if(!isSuperAdmin||!currentUser){alert("Super Admin access required.");return}
-  if(!["under_review","verified","rejected"].includes(status))return;
-  const confirmation=status==="verified"?"Is business ko Verified approve karna hai?":status==="rejected"?"Is verification request ko Reject karna hai?":"Request ko Under Review mark karna hai?";
+  if(!["under_review","verified","rejected","more_information_required"].includes(status))return;
+  const confirmation=status==="verified"?"Is business ko Verified approve karna hai?":
+    status==="rejected"?"Is verification request ko Reject karna hai?":
+    status==="more_information_required"?"Member se additional information maangni hai?":"Request ko Under Review mark karna hai?";
   if(!confirm(confirmation))return;
   button.disabled=true;
-  const {error}=await db.from("verification_requests").update({status,reviewed_at:new Date().toISOString()}).eq("id",id);
+  const {error}=await db.from("verification_requests").update({
+    status,
+    review_note:(reviewNote||"").trim()||null,
+    reviewed_at:new Date().toISOString()
+  }).eq("id",id);
   button.disabled=false;
   if(error){alert("Verification update error: "+error.message);return}
   await loadVerificationRequests();
+}
+
+async function submitVerificationRequest(){
+  if(!currentUser){message("memberVerificationMessage","Please login to submit a request.");return}
+  const businessName=$("verificationBusinessName").value.trim();
+  const businessType=$("verificationBusinessType").value.trim();
+  const country=$("verificationCountry").value.trim();
+  const city=$("verificationCity").value.trim();
+  const method=$("verificationMethod").value;
+  const reference=$("verificationReference").value.trim();
+  if(businessName.length<2||businessName.length>150)return message("memberVerificationMessage","Business name 2–150 characters ka hona chahiye.");
+  if(businessType.length<2||businessType.length>100)return message("memberVerificationMessage","Business type 2–100 characters ka hona chahiye.");
+  if(country.length<2||country.length>100)return message("memberVerificationMessage","Country enter karein.");
+  if(city.length<2||city.length>100)return message("memberVerificationMessage","City enter karein.");
+  if(reference.length>150)return message("memberVerificationMessage","Registration reference maximum 150 characters ho sakta hai.");
+  const button=$("submitVerificationButton");button.disabled=true;
+  message("memberVerificationMessage","Submitting verification request...");
+  const {error}=await db.from("verification_requests").insert({
+    user_id:currentUser.id,
+    business_name:businessName,
+    business_type:businessType,
+    country,
+    city,
+    verification_method:method,
+    registration_reference:reference||null,
+    status:"pending"
+  });
+  button.disabled=false;
+  if(error){message("memberVerificationMessage","Request submit error: "+error.message);return}
+  message("memberVerificationMessage","Your optional verification request has been submitted. You can track its status below.");
+  $("verificationReference").value="";
+  await loadMyVerificationRequests();
+  if(isSuperAdmin)await loadVerificationRequests();
+}
+async function loadMyVerificationRequests(){
+  const box=$("myVerificationRequests");
+  if(!box)return;
+  if(!currentUser){box.textContent="Please login to view your verification requests.";return}
+  box.textContent="Loading your verification status...";
+  const {data,error}=await db.from("verification_requests")
+    .select("id,business_name,business_type,country,city,verification_method,registration_reference,status,review_note,created_at,reviewed_at")
+    .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){box.textContent="Verification status loading error: "+error.message;return}
+  box.replaceChildren();
+  if(!data||data.length===0){box.textContent="Aapne abhi koi verification request submit nahi ki hai. Request dena optional hai.";return}
+  data.forEach(row=>{
+    const card=document.createElement("article");card.className="verification-card";
+    const title=document.createElement("h3");title.textContent=row.business_name||"Business verification";
+    const status=document.createElement("span");status.className="status-chip";status.textContent=verificationStatusLabel(row.status).toUpperCase();
+    const meta=document.createElement("div");meta.className="verification-meta";
+    meta.textContent="Country: "+(row.country||"Not provided")+" • City: "+(row.city||"Not provided")+" • Type: "+(row.verification_method||"Not provided")+" • Submitted: "+(row.created_at?new Date(row.created_at).toLocaleString():"Unknown");
+    card.append(title,status,meta);
+    if(row.reviewed_at){
+      const reviewed=document.createElement("div");reviewed.className="verification-meta";reviewed.textContent="Last reviewed: "+new Date(row.reviewed_at).toLocaleString();card.append(reviewed);
+    }
+    if(row.review_note){
+      const note=document.createElement("div");note.className="verification-note";note.textContent="TrustMeet review note: "+row.review_note;card.append(note);
+    }
+    box.append(card);
+  });
 }
 
 async function saveProfile(){
