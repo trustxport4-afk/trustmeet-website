@@ -6,188 +6,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TrustMeet | Real Business Connections</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root {
-  --navy:#07172f;
-  --navy2:#102b50;
-  --gold:#d6b46a;
-  --light:#f5f6f8;
-  --white:#fff;
-  --muted:#aebbd0;
-}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:#17243a}
-header{background:var(--navy);color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:2px solid var(--gold)}
-.logo{font-size:25px;font-weight:800;letter-spacing:2px;color:var(--gold)}
-.tagline{font-size:11px;letter-spacing:1.5px;color:#dbe3ef;margin-top:5px}
-nav{display:flex;gap:18px;flex-wrap:wrap}
-nav a{color:white;text-decoration:none;font-size:13px}
-nav a:hover{color:var(--gold)}
-.hero{background:linear-gradient(125deg,#07172f,#16375f);color:white;padding:75px 7%;text-align:center}
-.hero h1{font-size:clamp(34px,6vw,58px);margin:0 0 18px}
-.hero h1 span{color:var(--gold)}
-.hero p{max-width:720px;margin:0 auto 28px;line-height:1.8;color:#dce5f1}
-.btn{display:inline-block;background:var(--gold);color:#07172f;padding:13px 22px;border:0;border-radius:5px;font-weight:bold;cursor:pointer;text-decoration:none}
-.btn:hover{opacity:.9}
-.btn-outline{background:transparent;border:1px solid var(--gold);color:var(--gold)}
-.section{padding:55px 7%;text-align:center}
-.section h2{color:var(--navy);font-size:30px;margin:0 0 12px}
-.section-intro{color:#66758a;line-height:1.7;max-width:700px;margin:0 auto 30px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;max-width:1050px;margin:30px auto}
-.card{background:white;padding:25px 18px;border-radius:10px;border:1px solid #e5e8ee;box-shadow:0 6px 20px #07172f0b}
-.card h3{color:var(--navy);margin:8px 0}
-.card p{color:#68778a;font-size:14px;line-height:1.6}
-.symbol{font-size:28px;color:#b18a3e}
-.auth-wrap{background:#e9edf3;padding:50px 15px}
-.auth-box{max-width:490px;margin:auto;background:white;padding:30px;border-radius:12px;box-shadow:0 10px 35px #07172f18}
-.auth-box h2{color:var(--navy);margin-top:0;text-align:center}
-input,select{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #d5dce6;border-radius:5px;font-size:15px;background:white}
-label{font-size:13px;font-weight:bold;color:#263b58}
-.full{width:100%;margin-top:8px}
-.switch{text-align:center;font-size:14px;margin-top:18px}
-.switch a{color:#9b762f;font-weight:bold;cursor:pointer}
-.message{font-size:14px;line-height:1.6;margin:12px 0;color:#245b43}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6f9;color:#17243b}
+header{background:#08172e;color:white;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:27px;font-weight:bold;color:#d6b15c}
+nav a{color:white;text-decoration:none;margin:0 8px;font-size:14px}
+.hero{background:linear-gradient(120deg,#08172e,#142d50);color:white;padding:65px 7%;text-align:center}
+.hero h1{font-size:38px;margin:0 0 15px}
+.hero p{color:#e4d5ad;font-size:17px;line-height:1.6}
+.gold{color:#d6b15c}
+button,.btn{background:#d6b15c;color:#08172e;border:0;padding:13px 20px;border-radius:5px;font-weight:bold;cursor:pointer}
+button:hover{opacity:.9}
+section{padding:35px 7%}
+.section-title{text-align:center;color:#102443;margin-bottom:25px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{background:white;padding:22px;border-radius:9px;box-shadow:0 3px 14px #0000000c}
+.card h3{color:#b18b35}
+.container{max-width:650px;margin:25px auto;background:white;padding:25px;border-radius:10px;box-shadow:0 3px 15px #00000012}
+label{display:block;font-weight:bold;margin-top:13px;font-size:14px}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 10px;border:1px solid #ccd3df;border-radius:5px;font:15px Arial}
+textarea{min-height:85px;resize:vertical}
 .hidden{display:none!important}
-.profile-line{padding:12px 0;border-bottom:1px solid #e8edf3;text-align:left;font-size:14px}
-.profile-line strong{color:var(--navy)}
-footer{background:var(--navy);color:#c4cede;text-align:center;padding:28px 15px;font-size:13px;line-height:1.8}
-footer strong{color:var(--gold)}
+.notice{padding:12px;background:#fff6df;border-radius:5px;margin:12px 0;font-size:14px}
+footer{background:#08172e;color:white;text-align:center;padding:25px;line-height:1.7}
+.profile-line{padding:10px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}
 @media(max-width:600px){
- header{justify-content:center;text-align:center}
- nav{justify-content:center}
- .hero{padding:55px 6%}
- .section{padding:42px 5%}
- .auth-box{padding:22px}
+.hero h1{font-size:29px}
+header{justify-content:center;text-align:center}
+nav{line-height:2}
+.container{margin:18px 12px;padding:19px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-  <div>
-    <div class="logo">TRUSTMEET</div>
-    <div class="tagline">REAL PEOPLE. REAL BUSINESSES.</div>
-  </div>
+  <div class="logo">TRUST<span class="gold">MEET</span></div>
   <nav>
     <a href="#home">Home</a>
     <a href="#about">About</a>
     <a href="#community">Community</a>
-    <a href="#join">Join Us</a>
+    <a href="#account">Join / Login</a>
   </nav>
 </header>
 
-<section class="hero" id="home">
-  <h1>Connect. <span>Network.</span> Grow.</h1>
-  <p>
-    TrustMeet is a business networking community built to connect
-    buyers, sellers, suppliers, manufacturers, wholesalers and entrepreneurs.
-    Build meaningful business relationships and discover new opportunities.
-  </p>
-  <a class="btn" href="#join">Join TrustMeet</a>
+<div class="hero" id="home">
+  <h1>REAL PEOPLE. <span class="gold">REAL BUSINESSES.</span></h1>
+  <h2>MEANINGFUL CONNECTIONS.</h2>
+  <p>Connect with buyers, sellers, suppliers, manufacturers,<br>
+  wholesalers and entrepreneurs.</p>
+  <a href="#account"><button>Join TrustMeet</button></a>
+</div>
+
+<section id="about">
+  <h2 class="section-title">Welcome to TrustMeet</h2>
+  <div class="card">
+    <p>TrustMeet is a business networking community designed to help people and businesses discover meaningful professional connections.</p>
+    <p>Our goal is to make business networking simpler, more accessible and more useful.</p>
+  </div>
 </section>
 
-<section class="section" id="about">
-  <h2>Welcome to TrustMeet</h2>
-  <p class="section-intro">
-    A community where genuine business connections matter.
-    Our aim is to make it easier for businesses to discover one another,
-    build trust and explore opportunities.
-  </p>
+<section id="community">
+  <h2 class="section-title">Our Business Community</h2>
   <div class="cards">
-    <div class="card">
-      <div class="symbol">◇</div>
-      <h3>Real People</h3>
-      <p>Connect with people behind businesses.</p>
-    </div>
-    <div class="card">
-      <div class="symbol">◆</div>
-      <h3>Real Businesses</h3>
-      <p>Discover business profiles and capabilities.</p>
-    </div>
-    <div class="card">
-      <div class="symbol">✦</div>
-      <h3>Meaningful Connections</h3>
-      <p>Build relationships that can create opportunities.</p>
-    </div>
+    <div class="card"><h3>Buyers</h3><p>Connect with businesses and explore sourcing opportunities.</p></div>
+    <div class="card"><h3>Sellers</h3><p>Introduce your business and products to potential buyers.</p></div>
+    <div class="card"><h3>Suppliers</h3><p>Build connections with businesses looking for suppliers.</p></div>
+    <div class="card"><h3>Manufacturers</h3><p>Present your manufacturing business and capabilities.</p></div>
+    <div class="card"><h3>Wholesalers</h3><p>Connect with buyers and business partners.</p></div>
+    <div class="card"><h3>Entrepreneurs</h3><p>Grow your professional business network.</p></div>
   </div>
 </section>
 
-<section class="section" id="community">
-  <h2>One Community. Many Opportunities.</h2>
-  <p class="section-intro">TrustMeet welcomes different types of business members.</p>
-  <div class="cards">
-    <div class="card"><h3>Buyers</h3><p>Discover potential suppliers and products.</p></div>
-    <div class="card"><h3>Sellers</h3><p>Introduce your business and offerings.</p></div>
-    <div class="card"><h3>Suppliers</h3><p>Build connections with business buyers.</p></div>
-    <div class="card"><h3>Manufacturers</h3><p>Present your manufacturing business.</p></div>
-    <div class="card"><h3>Wholesalers</h3><p>Expand your business network.</p></div>
-    <div class="card"><h3>Entrepreneurs</h3><p>Meet and connect with business people.</p></div>
-  </div>
-</section>
+<section id="account">
+  <div class="container" id="authBox">
+    <h2 class="section-title">Join TrustMeet</h2>
+    <div class="notice">Create your account or login to manage your business profile.</div>
 
-<section class="auth-wrap" id="join">
-  <div class="auth-box" id="authBox">
-    <div id="signupArea">
-      <h2>Create Your Account</h2>
-      <p class="section-intro">Become a part of the TrustMeet community.</p>
-      <form id="signupForm">
-        <label>Full Name</label>
-        <input id="fullName" type="text" maxlength="100" required placeholder="Enter your full name">
-        <label>Business Name</label>
-        <input id="businessName" type="text" maxlength="150" placeholder="Enter business name">
-        <label>Member Type</label>
-        <select id="memberType" required>
-          <option value="">Select member type</option>
-          <option value="buyer">Buyer</option>
-          <option value="seller">Seller</option>
-          <option value="supplier">Supplier</option>
-          <option value="manufacturer">Manufacturer</option>
-          <option value="wholesaler">Wholesaler</option>
-          <option value="entrepreneur">Entrepreneur</option>
-        </select>
-        <label>City</label>
-        <input id="city" type="text" maxlength="100" required placeholder="Enter your city">
-        <label>Email Address</label>
-        <input id="signupEmail" type="email" required placeholder="Enter your email">
-        <label>Password (minimum 8 characters)</label>
-        <input id="signupPassword" type="password" minlength="8" required placeholder="Create password">
-        <button class="btn full" id="signupButton" type="submit">Create Account</button>
-      </form>
-      <div class="switch">Already a member? <a id="showLogin">Login here</a></div>
-    </div>
+    <div id="signupForm">
+      <h3>Create Account</h3>
 
-    <div id="loginArea" class="hidden">
-      <h2>Member Login</h2>
-      <form id="loginForm">
-        <label>Email Address</label>
-        <input id="loginEmail" type="email" required placeholder="Enter your email">
-        <label>Password</label>
-        <input id="loginPassword" type="password" required placeholder="Enter password">
-        <button class="btn full" id="loginButton" type="submit">Login</button>
-      </form>
-      <div class="switch">New to TrustMeet? <a id="showSignup">Create account</a></div>
-    </div>
-
-    <p class="message" id="authMessage" aria-live="polite"></p>
-  </div>
-
-  <div class="auth-box hidden" id="memberPanel">
-    <h2>Welcome to TrustMeet</h2>
-    <p class="section-intro">Your member profile</p>
-    <div class="profile-line"><strong>Name:</strong> <span id="profileName"></span></div>
-    <div class="profile-line"><strong>Business:</strong> <span id="profileBusiness"></span></div>
-    <div class="profile-line"><strong>Member Type:</strong> <span id="profileType"></span></div>
-    <div class="profile-line"><strong>City:</strong> <span id="profileCity"></span></div>
-
-    <h3 style="color:#102b50;margin-top:25px">Edit Your Profile</h3>
-    <form id="profileForm">
       <label>Full Name</label>
-      <input id="editName" type="text" maxlength="100" required>
+      <input id="fullName" type="text" maxlength="100" placeholder="Your full name">
+
       <label>Business Name</label>
-      <input id="editBusiness" type="text" maxlength="150">
+      <input id="businessName" type="text" maxlength="150" placeholder="Your business name">
+
       <label>Member Type</label>
-      <select id="editType" required>
+      <select id="memberType">
+        <option value="">Select member type</option>
         <option value="buyer">Buyer</option>
         <option value="seller">Seller</option>
         <option value="supplier">Supplier</option>
@@ -195,219 +105,323 @@ footer strong{color:var(--gold)}
         <option value="wholesaler">Wholesaler</option>
         <option value="entrepreneur">Entrepreneur</option>
       </select>
+
       <label>City</label>
-      <input id="editCity" type="text" maxlength="100" required>
-      <button class="btn full" type="submit" id="saveButton">Save Profile</button>
-    </form>
-    <button class="btn btn-outline full" id="logoutButton" type="button">Logout</button>
-    <p class="message" id="profileMessage" aria-live="polite"></p>
+      <input id="city" type="text" maxlength="100" placeholder="Your city">
+
+      <label>Email</label>
+      <input id="signupEmail" type="email" placeholder="Your email">
+
+      <label>Password</label>
+      <input id="signupPassword" type="password" minlength="6" placeholder="At least 6 characters">
+
+      <button id="signupButton" type="button" onclick="signUp()">Create Account</button>
+      <p>Already registered? <a href="javascript:void(0)" onclick="showLogin()">Login here</a></p>
+    </div>
+
+    <div id="loginForm" class="hidden">
+      <h3>Member Login</h3>
+      <label>Email</label>
+      <input id="loginEmail" type="email" placeholder="Your email">
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="Your password">
+      <button type="button" onclick="logIn()">Login</button>
+      <p>New to TrustMeet? <a href="javascript:void(0)" onclick="showSignup()">Create account</a></p>
+    </div>
+
+    <p id="authMessage" role="status"></p>
+  </div>
+
+  <div class="container hidden" id="memberPanel">
+    <h2 class="section-title">My TrustMeet Profile</h2>
+    <div class="notice">Welcome to your member dashboard.</div>
+
+    <div class="profile-line"><b>Name:</b> <span id="viewName"></span></div>
+    <div class="profile-line"><b>Business:</b> <span id="viewBusiness"></span></div>
+    <div class="profile-line"><b>Member Type:</b> <span id="viewType"></span></div>
+    <div class="profile-line"><b>City:</b> <span id="viewCity"></span></div>
+    <div class="profile-line"><b>Business Description:</b> <span id="viewDescription"></span></div>
+    <div class="profile-line"><b>Business Category:</b> <span id="viewCategory"></span></div>
+    <div class="profile-line"><b>Products & Services:</b> <span id="viewProducts"></span></div>
+    <div class="profile-line"><b>Business Location:</b> <span id="viewLocation"></span></div>
+
+    <h3>Edit Business Profile</h3>
+
+    <label>Full Name</label>
+    <input id="editName" type="text" maxlength="100">
+
+    <label>Business Name</label>
+    <input id="editBusiness" type="text" maxlength="150">
+
+    <label>Member Type</label>
+    <select id="editType">
+      <option value="buyer">Buyer</option>
+      <option value="seller">Seller</option>
+      <option value="supplier">Supplier</option>
+      <option value="manufacturer">Manufacturer</option>
+      <option value="wholesaler">Wholesaler</option>
+      <option value="entrepreneur">Entrepreneur</option>
+    </select>
+
+    <label>City</label>
+    <input id="editCity" type="text" maxlength="100">
+
+    <label>Business Description</label>
+    <textarea id="editDescription" maxlength="1000" placeholder="Describe your business"></textarea>
+
+    <label>Business Category</label>
+    <input id="editCategory" type="text" maxlength="100" placeholder="e.g. Textiles, Electronics, Food">
+
+    <label>Products & Services</label>
+    <textarea id="editProducts" maxlength="1000" placeholder="List your products and services"></textarea>
+
+    <label>Business Location</label>
+    <input id="editLocation" type="text" maxlength="200" placeholder="Business address or area">
+
+    <button type="button" onclick="saveProfile()">Save Profile</button>
+    <button type="button" onclick="logOut()" style="margin-top:10px;background:#182b48;color:white">Logout</button>
+    <p id="profileMessage" role="status"></p>
   </div>
 </section>
 
 <footer>
-  <strong>TRUSTMEET</strong><br>
-  REAL PEOPLE. REAL BUSINESSES. MEANINGFUL CONNECTIONS.<br>
-  Building meaningful business relationships.
+  <div class="logo">TRUST<span class="gold">MEET</span></div>
+  REAL PEOPLE. REAL BUSINESSES. MEANINGFUL CONNECTIONS.
+  <p>© 2026 TrustMeet. All rights reserved.</p>
 </footer>
 
 <script>
+// TrustMeet Supabase connection
 const SUPABASE_URL = "https://xwpfcteijaapvspymnii.supabase.co";
-const SUPABASE_KEY = "sb_publishable_XSoYOWd138rWlrHm7iRVIw_naiYZF9D";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_KEY = "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
 
-const $ = id => document.getElementById(id);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
+
+function $(id) {
+  return document.getElementById(id);
+}
 
 function message(id, text) {
   $(id).textContent = text;
 }
 
 function showSignup() {
-  $("signupArea").classList.remove("hidden");
-  $("loginArea").classList.add("hidden");
+  $("signupForm").classList.remove("hidden");
+  $("loginForm").classList.add("hidden");
   message("authMessage", "");
 }
 
 function showLogin() {
-  $("loginArea").classList.remove("hidden");
-  $("signupArea").classList.add("hidden");
+  $("signupForm").classList.add("hidden");
+  $("loginForm").classList.remove("hidden");
   message("authMessage", "");
 }
 
-$("showLogin").addEventListener("click", showLogin);
-$("showSignup").addEventListener("click", showSignup);
+async function signUp() {
+  const name = $("fullName").value.trim();
+  const business = $("businessName").value.trim();
+  const type = $("memberType").value;
+  const city = $("city").value.trim();
+  const email = $("signupEmail").value.trim();
+  const password = $("signupPassword").value;
+
+  if (!name || !business || !type || !city || !email || !password) {
+    return message("authMessage", "Please fill all registration fields.");
+  }
+
+  if (password.length < 6) {
+    return message("authMessage", "Password must be at least 6 characters.");
+  }
+
+  $("signupButton").disabled = true;
+  message("authMessage", "Creating your account...");
+
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: name,
+        business_name: business,
+        member_type: type,
+        city: city
+      }
+    }
+  });
+
+  $("signupButton").disabled = false;
+
+  if (error) return message("authMessage", error.message);
+
+  if (data.session) {
+    currentUser = data.user;
+    await saveInitialProfile(data.user, name, business, type, city);
+    await loadProfile(data.user);
+    message("profileMessage", "Account created successfully.");
+  } else {
+    message("authMessage", "Account created. Please verify your email, then login.");
+  }
+}
+
+async function saveInitialProfile(user, name, business, type, city) {
+  const { error } = await db.from("profiles").upsert({
+    id: user.id,
+    full_name: name,
+    business_name: business,
+    member_type: type,
+    city: city
+  });
+
+  if (error) console.error("Profile save error:", error.message);
+}
+
+async function logIn() {
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  if (!email || !password) {
+    return message("authMessage", "Please enter email and password.");
+  }
+
+  message("authMessage", "Logging in...");
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) return message("authMessage", error.message);
+
+  currentUser = data.user;
+  await loadProfile(data.user);
+}
+
+async function loadProfile(user) {
+  message("profileMessage", "Loading profile...");
+
+  const { data, error } = await db
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    message("profileMessage", "Profile loading error: " + error.message);
+    return;
+  }
+
+  const metadata = user.user_metadata || {};
+
+  const profile = data || {
+    full_name: metadata.full_name || "",
+    business_name: metadata.business_name || "",
+    member_type: metadata.member_type || "",
+    city: metadata.city || "",
+    business_description: "",
+    business_category: "",
+    products_services: "",
+    business_location: ""
+  };
+
+  if (!data) {
+    const { error: saveError } = await db.from("profiles").upsert({
+      id: user.id,
+      ...profile
+    });
+
+    if (saveError) {
+      message("profileMessage", "Profile setup error: " + saveError.message);
+      return;
+    }
+  }
+
+  showMemberPanel(profile);
+}
 
 function showMemberPanel(profile) {
   $("authBox").classList.add("hidden");
   $("memberPanel").classList.remove("hidden");
 
-  $("profileName").textContent = profile.full_name || "";
-  $("profileBusiness").textContent = profile.business_name || "Not added";
-  $("profileType").textContent = profile.member_type || "";
-  $("profileCity").textContent = profile.city || "";
+  $("viewName").textContent = profile.full_name || "-";
+  $("viewBusiness").textContent = profile.business_name || "-";
+  $("viewType").textContent = profile.member_type || "-";
+  $("viewCity").textContent = profile.city || "-";
+  $("viewDescription").textContent = profile.business_description || "-";
+  $("viewCategory").textContent = profile.business_category || "-";
+  $("viewProducts").textContent = profile.products_services || "-";
+  $("viewLocation").textContent = profile.business_location || "-";
 
   $("editName").value = profile.full_name || "";
   $("editBusiness").value = profile.business_name || "";
-  $("editType").value = profile.member_type || "buyer";
+  $("editType").value = profile.member_type || "";
   $("editCity").value = profile.city || "";
+  $("editDescription").value = profile.business_description || "";
+  $("editCategory").value = profile.business_category || "";
+  $("editProducts").value = profile.products_services || "";
+  $("editLocation").value = profile.business_location || "";
 }
 
-async function loadProfile(user) {
-  const { data, error } = await db
-    .from("profiles")
-    .select("full_name,business_name,member_type,city")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (error) {
-    message("authMessage", "Profile load nahi ho paya. Please try again.");
-    return;
+async function saveProfile() {
+  if (!currentUser) {
+    return message("profileMessage", "Please login again.");
   }
-
-  if (data) {
-    showMemberPanel(data);
-  } else {
-    const meta = user.user_metadata || {};
-    const profile = {
-      id: user.id,
-      full_name: meta.full_name || "",
-      business_name: meta.business_name || "",
-      member_type: meta.member_type || "buyer",
-      city: meta.city || ""
-    };
-
-    const { error: saveError } = await db.from("profiles").upsert(profile);
-    if (saveError) {
-      message("authMessage", "Profile setup nahi ho paya. Please contact support.");
-      return;
-    }
-    showMemberPanel(profile);
-  }
-}
-
-$("signupForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const button = $("signupButton");
-  button.disabled = true;
-  message("authMessage", "Account create ho raha hai...");
-
-  const profile = {
-    full_name: $("fullName").value.trim(),
-    business_name: $("businessName").value.trim(),
-    member_type: $("memberType").value,
-    city: $("city").value.trim()
-  };
-
-  const { data, error } = await db.auth.signUp({
-    email: $("signupEmail").value.trim(),
-    password: $("signupPassword").value,
-    options: { data: profile }
-  });
-
-  button.disabled = false;
-
-  if (error) {
-    message("authMessage", error.message);
-    return;
-  }
-
-  if (data.session && data.user) {
-    const { error: saveError } = await db.from("profiles").upsert({
-      id: data.user.id,
-      ...profile
-    });
-    if (saveError) {
-      message("authMessage", "Account bana, lekin profile save nahi hui. Login karke dobara try karein.");
-      return;
-    }
-    showMemberPanel({ ...profile });
-  } else {
-    message("authMessage", "Registration request successful! Email verification link check karein. Verify karne ke baad login karein.");
-    showLogin();
-  }
-});
-
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const button = $("loginButton");
-  button.disabled = true;
-  message("authMessage", "Login ho raha hai...");
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email: $("loginEmail").value.trim(),
-    password: $("loginPassword").value
-  });
-
-  button.disabled = false;
-
-  if (error) {
-    message("authMessage", error.message);
-    return;
-  }
-
-  currentUser = data.user;
-  await loadProfile(data.user);
-});
-
-$("profileForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!currentUser) return;
-
-  const button = $("saveButton");
-  button.disabled = true;
-  message("profileMessage", "Profile save ho rahi hai...");
 
   const profile = {
     id: currentUser.id,
     full_name: $("editName").value.trim(),
     business_name: $("editBusiness").value.trim(),
     member_type: $("editType").value,
-    city: $("editCity").value.trim()
+    city: $("editCity").value.trim(),
+    business_description: $("editDescription").value.trim(),
+    business_category: $("editCategory").value.trim(),
+    products_services: $("editProducts").value.trim(),
+    business_location: $("editLocation").value.trim()
   };
 
+  message("profileMessage", "Saving your profile...");
+
   const { error } = await db.from("profiles").upsert(profile);
-  button.disabled = false;
 
   if (error) {
-    message("profileMessage", "Profile save nahi hui: " + error.message);
-    return;
+    return message("profileMessage", "Save error: " + error.message);
   }
 
   showMemberPanel(profile);
-  message("profileMessage", "Profile successfully updated!");
-});
+  message("profileMessage", "Profile saved successfully.");
+}
 
-$("logoutButton").addEventListener("click", async () => {
+async function logOut() {
   const { error } = await db.auth.signOut();
+
   if (error) {
-    message("profileMessage", "Logout nahi ho paya. Dobara try karein.");
-    return;
+    return message("profileMessage", "Logout error: " + error.message);
   }
+
   currentUser = null;
   $("memberPanel").classList.add("hidden");
   $("authBox").classList.remove("hidden");
-  $("signupForm").reset();
-  $("loginForm").reset();
   showLogin();
-  message("authMessage", "Aap successfully logout ho gaye.");
-  location.hash = "join";
-});
+  message("authMessage", "You have logged out successfully.");
+}
 
-async function checkExistingSession() {
+async function checkSession() {
   const { data, error } = await db.auth.getSession();
-  if (error) return;
+
+  if (error) {
+    message("authMessage", error.message);
+    return;
+  }
+
   if (data.session) {
     currentUser = data.session.user;
     await loadProfile(currentUser);
   }
 }
 
-db.auth.onAuthStateChange((event, session) => {
-  if (session) currentUser = session.user;
-});
-
-checkExistingSession();
+checkSession();
 </script>
+
 </body>
-  </html>
-                                                                                     
+          </html>
+                      
