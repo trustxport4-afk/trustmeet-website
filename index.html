@@ -44,6 +44,12 @@ textarea{min-height:90px;resize:vertical}
 .hidden{display:none!important}
 .notice{padding:14px;background:#fff7e5;border-left:4px solid var(--gold);border-radius:7px;margin:14px 0;color:#594a2b;font-size:14px;line-height:1.6}
 .profile-line{padding:12px 0;border-bottom:1px solid #edf0f4;overflow-wrap:anywhere}
+.directory-filters{max-width:1100px;margin:26px auto 30px;padding:22px;background:#fff;border:1px solid #e9e2d2;border-radius:14px;box-shadow:0 10px 30px #08172e10}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.filter-grid input,.filter-grid select{margin:0}
+.filter-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.filter-actions button{margin:0}
+#directoryCount{font-size:13px;color:#647086;margin:12px 0 0}
 .profile-line b{color:var(--navy)}
 .secondary{background:var(--navy);color:#fff;margin-top:10px}
 footer{background:var(--navy);color:#fff;text-align:center;padding:35px 20px;line-height:1.8}
@@ -104,6 +110,17 @@ footer .logo{margin-bottom:8px}
 <section id="directory">
   <h2 class="section-title">Business Directory</h2>
   <p class="intro">Discover businesses that have chosen to be visible on TrustMeet.</p>
+  <div class="directory-filters" aria-label="Search and filter businesses">
+    <div class="filter-grid">
+      <input id="filterName" type="search" maxlength="150" placeholder="Search business name" aria-label="Search business name">
+      <input id="filterCity" type="search" maxlength="100" placeholder="Filter by city" aria-label="Filter by city">
+      <input id="filterCategory" type="search" maxlength="100" placeholder="Filter by category" aria-label="Filter by business category">
+      <select id="filterMemberType" aria-label="Filter by member type">
+        <option value="">All member types</option><option value="buyer">Buyer</option><option value="seller">Seller</option><option value="supplier">Supplier</option><option value="manufacturer">Manufacturer</option><option value="wholesaler">Wholesaler</option><option value="entrepreneur">Entrepreneur</option>
+      </select>
+    </div>
+    <div class="filter-actions"><button type="button" class="secondary" onclick="clearDirectoryFilters()">Clear Filters</button><span id="directoryCount" aria-live="polite"></span></div>
+  </div>
   <div id="directoryMessage" class="notice">Loading public business listings...</div>
   <div id="directoryCards" class="cards"></div>
 </section>
@@ -263,16 +280,28 @@ async function hideBusiness(){
   message("profileMessage","Your business is hidden from the directory.");
   loadDirectory();
 }
-async function loadDirectory(){
-  const box=$("directoryCards"),msg=$("directoryMessage");
+let directoryListings=[];
+function filterDirectory(){
+  const name=$("filterName").value.trim().toLowerCase();
+  const city=$("filterCity").value.trim().toLowerCase();
+  const category=$("filterCategory").value.trim().toLowerCase();
+  const memberType=$("filterMemberType").value.trim().toLowerCase();
+  const filtered=directoryListings.filter(item=>
+    (!name||(item.business_name||"").toLowerCase().includes(name))&&
+    (!city||(item.city||"").toLowerCase().includes(city))&&
+    (!category||(item.business_category||"").toLowerCase().includes(category))&&
+    (!memberType||(item.member_type||"").toLowerCase()===memberType)
+  );
+  renderDirectory(filtered);
+}
+function renderDirectory(data){
+  const box=$("directoryCards"),msg=$("directoryMessage"),count=$("directoryCount");
   if(!box||!msg)return;
-  const {data,error}=await db.from("business_directory")
-    .select("business_name,member_type,city,business_category,business_description,products_services")
-    .eq("is_public",true).order("created_at",{ascending:false});
-  if(error){msg.textContent="Directory loading error: "+error.message;return}
   box.replaceChildren();
-  if(!data||data.length===0){msg.textContent="Abhi koi public business listing nahi hai.";return}
-  msg.textContent=data.length+" public business listing(s)";
+  if(count)count.textContent="Showing "+data.length+" of "+directoryListings.length+" public business(es)";
+  if(directoryListings.length===0){msg.textContent="Abhi koi public business listing nahi hai.";return}
+  if(data.length===0){msg.textContent="No matching businesses found. Try changing or clearing your filters.";return}
+  msg.textContent="Public business listings";
   data.forEach(item=>{
     const card=document.createElement("div");card.className="card";
     const title=document.createElement("h3");title.textContent=item.business_name||"Business";
@@ -280,6 +309,21 @@ async function loadDirectory(){
     const desc=document.createElement("p");desc.textContent=item.business_description||item.products_services||"Business details not provided.";
     card.append(title,meta,desc);box.append(card);
   });
+}
+function clearDirectoryFilters(){
+  $("filterName").value="";$("filterCity").value="";$("filterCategory").value="";$("filterMemberType").value="";
+  filterDirectory();
+}
+async function loadDirectory(){
+  const msg=$("directoryMessage");
+  if(!$("directoryCards")||!msg)return;
+  msg.textContent="Loading public business listings...";
+  const {data,error}=await db.from("business_directory")
+    .select("business_name,member_type,city,business_category,business_description,products_services")
+    .eq("is_public",true).order("created_at",{ascending:false});
+  if(error){msg.textContent="Directory loading error: "+error.message;return}
+  directoryListings=data||[];
+  filterDirectory();
 }
 async function logOut(){
   const {error}=await db.auth.signOut();
@@ -292,8 +336,8 @@ async function checkSession(){
   if(data.session){currentUser=data.session.user;await loadProfile(currentUser)}
 }
 checkSession();
+["filterName","filterCity","filterCategory","filterMemberType"].forEach(id=>$(id).addEventListener(id==="filterMemberType"?"change":"input",filterDirectory));
 loadDirectory();
 </script>
 </body>
-   </html>
- 
+</html>
