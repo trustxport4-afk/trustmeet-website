@@ -82,13 +82,29 @@ footer .logo{margin-bottom:8px}
  .container{margin:18px 0;padding:21px}
  .cards{grid-template-columns:1fr}
 }
+
+.catalogue-section{background:#f6f3ec}
+.catalogue-tools{max-width:1100px;margin:24px auto;padding:20px;background:#fff;border:1px solid #e9e2d2;border-radius:14px}
+.catalogue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.catalogue-grid input,.catalogue-grid select{margin:0}
+.catalogue-card{background:#fff;border:1px solid #e9e2d2;border-radius:14px;padding:20px;box-shadow:0 8px 24px #08172e10;overflow-wrap:anywhere}
+.catalogue-card h3{color:#a77d28;margin:0 0 8px}
+.catalogue-card p{color:#596579;line-height:1.6;white-space:pre-wrap}
+.catalogue-price{font-weight:800;color:var(--navy);font-size:18px}
+.catalogue-meta{font-size:12px;color:#738096}
+.catalogue-form{max-width:760px;margin:24px auto;background:#fff;padding:22px;border:1px solid #e9e2d2;border-radius:14px}
+.catalogue-form h3{color:var(--navy);margin-top:0}
+.catalogue-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.catalogue-actions button{margin:4px 4px 4px 0}
+.catalogue-status{font-size:13px;line-height:1.6;color:#526075}
+
 </style>
 </head>
 <body>
 <header>
   <div class="logo">TRUST<span class="gold">MEET</span></div>
   <nav>
-    <a href="#home">Home</a><a href="#about">About</a><a href="#community">Community</a><a href="#directory">Business Directory</a><a href="#account">Join / Login</a>
+    <a href="#home">Home</a><a href="#about">About</a><a href="#community">Community</a><a href="#directory">Business Directory</a><a href="#catalogue">Products &amp; Services</a><a href="#account">Join / Login</a>
   </nav>
 </header>
 
@@ -167,6 +183,54 @@ footer .logo{margin-bottom:8px}
     <p class="small" style="margin-top:22px">TrustMeet par sirf business ki public information dikhayi ja rahi hai. Personal account details aur email share nahi kiye jaate.</p>
   </div>
 </div>
+
+
+<section id="catalogue" class="catalogue-section">
+  <h2 class="section-title">Products &amp; Services Catalogue</h2>
+  <p class="intro">Explore products and services shared by TrustMeet members. Members control which listings are public.</p>
+  <div class="catalogue-tools" aria-label="Search catalogue">
+    <div class="catalogue-grid">
+      <input id="catalogueSearch" type="search" maxlength="150" placeholder="Search product or service" aria-label="Search product or service">
+      <input id="catalogueCategoryFilter" type="search" maxlength="100" placeholder="Filter by category" aria-label="Filter by category">
+      <input id="catalogueCityFilter" type="search" maxlength="100" placeholder="Filter by city" aria-label="Filter by city">
+      <select id="catalogueTypeFilter" aria-label="Filter by listing type">
+        <option value="">All listings</option><option value="product">Products</option><option value="service">Services</option>
+      </select>
+    </div>
+    <p id="catalogueCount" class="catalogue-status" aria-live="polite"></p>
+  </div>
+  <div id="catalogueMessage" class="notice">Loading public products and services...</div>
+  <div id="catalogueCards" class="cards"></div>
+
+  <div class="catalogue-form" id="catalogueMemberTools">
+    <h3>Member Catalogue Manager</h3>
+    <p class="inquiry-note">Login karke apni product ya service listing add karein. Listing pehle Private rahegi; public karna aapke control mein hai.</p>
+    <div id="catalogueLoginNotice" class="notice">Catalogue manage karne ke liye member account se login karein.</div>
+    <div id="catalogueEditor" class="hidden">
+      <h3 id="catalogueFormTitle">Add a Product or Service</h3>
+      <label for="listingType">Listing Type</label>
+      <select id="listingType"><option value="product">Product</option><option value="service">Service</option></select>
+      <label for="listingTitle">Product / Service Name</label>
+      <input id="listingTitle" type="text" maxlength="150" placeholder="e.g. Cotton Fabric / Logistics Service">
+      <label for="listingCategory">Category</label>
+      <input id="listingCategory" type="text" maxlength="100" placeholder="e.g. Textiles, Electronics, Consulting">
+      <label for="listingDescription">Description</label>
+      <textarea id="listingDescription" maxlength="1500" placeholder="Describe your product or service"></textarea>
+      <div class="catalogue-grid">
+        <div><label for="listingPrice">Price (optional)</label><input id="listingPrice" type="number" min="0" max="9999999999" step="0.01" placeholder="e.g. 250"></div>
+        <div><label for="listingUnit">Unit (optional)</label><input id="listingUnit" type="text" maxlength="50" placeholder="e.g. per piece, per kg"></div>
+        <div><label for="listingCity">City (optional)</label><input id="listingCity" type="text" maxlength="100" placeholder="Your city"></div>
+      </div>
+      <div class="catalogue-actions">
+        <button id="saveListingButton" type="button" onclick="saveCatalogueListing()">Save Listing</button>
+        <button id="cancelListingEdit" type="button" class="secondary hidden" onclick="resetCatalogueForm()">Cancel Edit</button>
+      </div>
+      <p id="catalogueFormMessage" class="catalogue-status" role="status"></p>
+      <h3>My Listings</h3>
+      <div id="myCatalogueListings" aria-live="polite">Loading your listings...</div>
+    </div>
+  </div>
+</section>
 
 <section id="account">
   <div class="container" id="authBox">
@@ -295,6 +359,7 @@ function showMemberPanel(profile){
   $("editName").value=profile.full_name||"";$("editBusiness").value=profile.business_name||"";$("editType").value=profile.member_type||"";$("editCity").value=profile.city||"";
   $("editDescription").value=profile.business_description||"";$("editCategory").value=profile.business_category||"";$("editProducts").value=profile.products_services||"";$("editLocation").value=profile.business_location||"";
   loadInquiries();
+  setCatalogueLoginState();
 }
 async function saveProfile(){
   if(!currentUser)return message("profileMessage","Please login again.");
@@ -507,10 +572,150 @@ async function saveInquiryReply(id,reply,button){
   loadInquiries();
 }
 
+
+// Product & Service Catalogue
+let publicCatalogueListings = [];
+let editingCatalogueId = null;
+
+function setCatalogueLoginState(){
+  const loggedIn=!!currentUser;
+  $("catalogueLoginNotice").classList.toggle("hidden",loggedIn);
+  $("catalogueEditor").classList.toggle("hidden",!loggedIn);
+  if(loggedIn)loadMyCatalogueListings();
+}
+function filterCatalogue(){
+  const term=$("catalogueSearch").value.trim().toLowerCase();
+  const category=$("catalogueCategoryFilter").value.trim().toLowerCase();
+  const city=$("catalogueCityFilter").value.trim().toLowerCase();
+  const type=$("catalogueTypeFilter").value;
+  const filtered=publicCatalogueListings.filter(item=>
+    (!term||((item.title||"")+" "+(item.description||"")).toLowerCase().includes(term))&&
+    (!category||(item.category||"").toLowerCase().includes(category))&&
+    (!city||(item.city||"").toLowerCase().includes(city))&&
+    (!type||item.listing_type===type)
+  );
+  renderCatalogue(filtered);
+}
+function renderCatalogue(items){
+  const box=$("catalogueCards"),msg=$("catalogueMessage");
+  box.replaceChildren();
+  $("catalogueCount").textContent="Showing "+items.length+" of "+publicCatalogueListings.length+" public listing(s)";
+  if(publicCatalogueListings.length===0){msg.textContent="Abhi koi public product ya service listing nahi hai.";return}
+  if(items.length===0){msg.textContent="No matching listings found. Search filters badal kar dekhein.";return}
+  msg.textContent="Public catalogue listings";
+  items.forEach(item=>{
+    const card=document.createElement("article");card.className="catalogue-card";
+    const heading=document.createElement("h3");heading.textContent=item.title||"Untitled listing";
+    const kind=document.createElement("div");kind.className="catalogue-meta";kind.textContent=(item.listing_type||"").toUpperCase()+" • "+(item.category||"Uncategorised")+(item.city?" • "+item.city:"");
+    const description=document.createElement("p");description.textContent=item.description||"Description not provided.";
+    card.append(heading,kind,description);
+    if(item.price!==null&&item.price!==undefined){
+      const price=document.createElement("div");price.className="catalogue-price";
+      const amount=Number(item.price);
+      price.textContent=Number.isFinite(amount)?new Intl.NumberFormat("en-IN",{style:"currency",currency:item.currency||"INR",maximumFractionDigits:2}).format(amount):"Price on request";
+      if(item.unit)price.textContent+=" / "+item.unit;
+      card.append(price);
+    }else{
+      const price=document.createElement("div");price.className="catalogue-meta";price.textContent="Price on request";card.append(price);
+    }
+    box.append(card);
+  });
+}
+async function loadPublicCatalogue(){
+  const msg=$("catalogueMessage");if(!msg)return;
+  msg.textContent="Loading public catalogue...";
+  const {data,error}=await db.from("product_catalogue")
+    .select("id,user_id,listing_type,title,category,description,price,currency,unit,city,created_at")
+    .eq("is_public",true).order("created_at",{ascending:false});
+  if(error){msg.textContent="Catalogue loading error: "+error.message;return}
+  publicCatalogueListings=data||[];
+  filterCatalogue();
+}
+async function loadMyCatalogueListings(){
+  const box=$("myCatalogueListings");if(!box)return;
+  if(!currentUser){box.textContent="Please login.";return}
+  box.textContent="Loading your listings...";
+  const {data,error}=await db.from("product_catalogue").select("*")
+    .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){box.textContent="Your listings loading error: "+error.message;return}
+  box.replaceChildren();
+  if(!data||data.length===0){box.textContent="Aapne abhi koi listing add nahi ki hai.";return}
+  data.forEach(item=>{
+    const card=document.createElement("div");card.className="catalogue-card";
+    const title=document.createElement("h3");title.textContent=item.title;
+    const meta=document.createElement("div");meta.className="catalogue-meta";
+    meta.textContent=item.listing_type.toUpperCase()+" • "+item.category+" • "+(item.is_public?"PUBLIC":"PRIVATE");
+    const desc=document.createElement("p");desc.textContent=item.description||"No description";
+    const actions=document.createElement("div");actions.className="catalogue-actions";
+    const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Edit";
+    edit.addEventListener("click",()=>editCatalogueListing(item));
+    const visibility=document.createElement("button");visibility.type="button";visibility.textContent=item.is_public?"Make Private":"Make Public";
+    visibility.addEventListener("click",()=>toggleCatalogueVisibility(item));
+    const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="Delete";
+    remove.addEventListener("click",()=>deleteCatalogueListing(item.id));
+    actions.append(edit,visibility,remove);card.append(title,meta,desc,actions);box.append(card);
+  });
+}
+function editCatalogueListing(item){
+  editingCatalogueId=item.id;
+  $("listingType").value=item.listing_type;$("listingTitle").value=item.title||"";
+  $("listingCategory").value=item.category||"";$("listingDescription").value=item.description||"";
+  $("listingPrice").value=item.price??"";$("listingUnit").value=item.unit||"";$("listingCity").value=item.city||"";
+  $("catalogueFormTitle").textContent="Edit Product or Service";
+  $("saveListingButton").textContent="Update Listing";
+  $("cancelListingEdit").classList.remove("hidden");
+  $("catalogueFormMessage").textContent="Editing your listing.";
+  $("catalogueFormTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function resetCatalogueForm(){
+  editingCatalogueId=null;
+  ["listingTitle","listingCategory","listingDescription","listingPrice","listingUnit","listingCity"].forEach(id=>$(id).value="");
+  $("listingType").value="product";$("catalogueFormTitle").textContent="Add a Product or Service";
+  $("saveListingButton").textContent="Save Listing";$("cancelListingEdit").classList.add("hidden");
+  $("catalogueFormMessage").textContent="";
+}
+async function saveCatalogueListing(){
+  if(!currentUser){$("catalogueFormMessage").textContent="Please login again.";return}
+  const title=$("listingTitle").value.trim(),category=$("listingCategory").value.trim();
+  const description=$("listingDescription").value.trim(),priceText=$("listingPrice").value.trim();
+  const price=priceText===""?null:Number(priceText);
+  if(title.length<2||title.length>150){$("catalogueFormMessage").textContent="Name 2 se 150 characters hona chahiye.";return}
+  if(category.length<2||category.length>100){$("catalogueFormMessage").textContent="Category 2 se 100 characters honi chahiye.";return}
+  if(description.length>1500){$("catalogueFormMessage").textContent="Description maximum 1500 characters ho sakta hai.";return}
+  if(price!==null&&(!Number.isFinite(price)||price<0||price>9999999999)){$("catalogueFormMessage").textContent="Valid non-negative price enter karein.";return}
+  const payload={user_id:currentUser.id,listing_type:$("listingType").value,title,category,description:description||null,price,currency:"INR",unit:$("listingUnit").value.trim()||null,city:$("listingCity").value.trim()||null,updated_at:new Date().toISOString()};
+  const button=$("saveListingButton");button.disabled=true;
+  $("catalogueFormMessage").textContent="Saving listing...";
+  let result;
+  if(editingCatalogueId){
+    result=await db.from("product_catalogue").update(payload).eq("id",editingCatalogueId).eq("user_id",currentUser.id);
+  }else{
+    payload.is_public=false;
+    result=await db.from("product_catalogue").insert(payload);
+  }
+  button.disabled=false;
+  if(result.error){$("catalogueFormMessage").textContent="Save error: "+result.error.message;return}
+  $("catalogueFormMessage").textContent=editingCatalogueId?"Listing updated.":"Listing saved privately. You can make it public when ready.";
+  resetCatalogueForm();await loadMyCatalogueListings();await loadPublicCatalogue();
+}
+async function toggleCatalogueVisibility(item){
+  const next=!item.is_public;
+  const {error}=await db.from("product_catalogue").update({is_public:next,updated_at:new Date().toISOString()})
+    .eq("id",item.id).eq("user_id",currentUser.id);
+  if(error){alert("Visibility update error: "+error.message);return}
+  await loadMyCatalogueListings();await loadPublicCatalogue();
+}
+async function deleteCatalogueListing(id){
+  if(!confirm("Is listing ko delete karna hai?"))return;
+  const {error}=await db.from("product_catalogue").delete().eq("id",id).eq("user_id",currentUser.id);
+  if(error){alert("Delete error: "+error.message);return}
+  await loadMyCatalogueListings();await loadPublicCatalogue();
+}
+
 async function logOut(){
   const {error}=await db.auth.signOut();
   if(error)return message("profileMessage","Logout error: "+error.message);
-  currentUser=null;$("memberPanel").classList.add("hidden");$("authBox").classList.remove("hidden");showLogin();message("authMessage","You have logged out successfully.");
+  currentUser=null;setCatalogueLoginState();$("memberPanel").classList.add("hidden");$("authBox").classList.remove("hidden");showLogin();message("authMessage","You have logged out successfully.");
 }
 async function checkSession(){
   const {data,error}=await db.auth.getSession();
@@ -520,6 +725,9 @@ async function checkSession(){
 checkSession();
 ["filterName","filterCity","filterCategory","filterMemberType"].forEach(id=>$(id).addEventListener(id==="filterMemberType"?"change":"input",filterDirectory));
 loadDirectory();
+["catalogueSearch","catalogueCategoryFilter","catalogueCityFilter","catalogueTypeFilter"].forEach(id=>$(id).addEventListener(id==="catalogueTypeFilter"?"change":"input",filterCatalogue));
+loadPublicCatalogue();
+setCatalogueLoginState();
 </script>
 </body>
 </html>
