@@ -974,6 +974,7 @@ function editCatalogueListing(item){
 function resetCatalogueForm(){
   editingCatalogueId=null;
   ["listingTitle","listingCategory","listingDescription","listingPrice","listingUnit","listingCity"].forEach(id=>$(id).value="");
+  $("listingCurrency").value="INR";
   $("listingType").value="product";$("catalogueFormTitle").textContent="Add a Product or Service";
   $("saveListingButton").textContent="Save Listing";$("cancelListingEdit").classList.add("hidden");
   $("catalogueFormMessage").textContent="";
@@ -987,7 +988,7 @@ async function saveCatalogueListing(){
   if(category.length<2||category.length>100){$("catalogueFormMessage").textContent="Category 2 se 100 characters honi chahiye.";return}
   if(description.length>1500){$("catalogueFormMessage").textContent="Description maximum 1500 characters ho sakta hai.";return}
   if(price!==null&&(!Number.isFinite(price)||price<0||price>9999999999)){$("catalogueFormMessage").textContent="Valid non-negative price enter karein.";return}
-  const payload={user_id:currentUser.id,listing_type:$("listingType").value,title,category,description:description||null,price,currency:"INR",unit:$("listingUnit").value.trim()||null,city:$("listingCity").value.trim()||null,updated_at:new Date().toISOString()};
+  const payload={user_id:currentUser.id,listing_type:$("listingType").value,title,category,description:description||null,price,currency:$("listingCurrency").value,unit:$("listingUnit").value.trim()||null,city:$("listingCity").value.trim()||null,updated_at:new Date().toISOString()};
   const button=$("saveListingButton");button.disabled=true;
   $("catalogueFormMessage").textContent="Saving listing...";
   let result;
