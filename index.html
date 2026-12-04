@@ -232,6 +232,18 @@ footer .logo{margin-bottom:8px}
       <textarea id="listingDescription" maxlength="1500" placeholder="Describe your product or service"></textarea>
       <div class="catalogue-grid">
         <div><label for="listingPrice">Price (optional)</label><input id="listingPrice" type="number" min="0" max="9999999999" step="0.01" placeholder="e.g. 250"></div>
+<div>
+  <label for="listingCurrency">Currency</label>
+  <select id="listingCurrency">
+    <option value="INR">INR – Indian Rupee</option>
+    <option value="USD">USD – US Dollar</option>
+    <option value="EUR">EUR – Euro</option>
+    <option value="GBP">GBP – British Pound</option>
+    <option value="AED">AED – UAE Dirham</option>
+    <option value="SAR">SAR – Saudi Riyal</option>
+    <option value="SGD">SGD – Singapore Dollar</option>
+  </select>
+</div>
         <div><label for="listingUnit">Unit (optional)</label><input id="listingUnit" type="text" maxlength="50" placeholder="e.g. per piece, per kg"></div>
         <div><label for="listingCity">City (optional)</label><input id="listingCity" type="text" maxlength="100" placeholder="Your city"></div>
       </div>
