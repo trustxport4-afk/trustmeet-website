@@ -54,6 +54,14 @@ textarea{min-height:90px;resize:vertical}
 .detail-overlay{position:fixed;inset:0;z-index:50;background:rgba(3,12,27,.78);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
 .detail-panel{width:min(100%,720px);max-height:90vh;overflow-y:auto;background:#fff;border:1px solid #e7d7ae;border-radius:18px;padding:26px;box-shadow:0 25px 70px #0005}
 .detail-panel h2{color:var(--navy);margin:4px 0 18px;font-size:clamp(24px,4vw,34px)}
+.inquiry-box{margin-top:24px;padding:20px;background:#f7f8fb;border:1px solid #e5e9f0;border-radius:12px}
+.inquiry-box h3,.inbox-title{color:var(--navy);margin:0 0 10px}
+.inquiry-note{font-size:13px;color:#647086;line-height:1.6}
+.inquiry-item{background:#fff;border:1px solid #e5e9f0;border-radius:12px;padding:18px;margin:12px 0;overflow-wrap:anywhere}
+.inquiry-item h4{margin:0 0 8px;color:var(--navy)}
+.inquiry-item p{white-space:pre-wrap;line-height:1.6;margin:8px 0;color:#4e5b70}
+.inquiry-meta{font-size:12px;color:#738096}
+.inquiry-item select{max-width:220px}
 .detail-panel .detail-label{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#987128;font-weight:800;margin:18px 0 5px}
 .detail-panel .detail-value{color:#344158;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -142,6 +150,18 @@ footer .logo{margin-bottom:8px}
     <div class="detail-label">Business Category</div><p class="detail-value" id="detailCategory"></p>
     <div class="detail-label">Business Description</div><p class="detail-value" id="detailDescription"></p>
     <div class="detail-label">Products &amp; Services</div><p class="detail-value" id="detailProducts"></p>
+    <div class="inquiry-box">
+      <h3>Send Business Inquiry</h3>
+      <p class="inquiry-note">Apna message TrustMeet ke through bhejein. Aapka personal email ya phone public nahi dikhaya jayega.</p>
+      <div id="inquiryLoginNote" class="notice hidden">Inquiry bhejne ke liye pehle login karein.</div>
+      <div id="inquiryForm">
+        <label for="inquirySenderName">Your Name</label><input id="inquirySenderName" type="text" maxlength="100" placeholder="Your name">
+        <label for="inquirySubject">Subject</label><input id="inquirySubject" type="text" maxlength="150" placeholder="What is your inquiry about?">
+        <label for="inquiryMessage">Message</label><textarea id="inquiryMessage" maxlength="3000" minlength="10" placeholder="Write your business inquiry (minimum 10 characters)"></textarea>
+        <button id="sendInquiryButton" type="button" onclick="sendBusinessInquiry()">Send Inquiry</button>
+      </div>
+      <p id="inquiryFeedback" role="status"></p>
+    </div>
     <p class="small" style="margin-top:22px">TrustMeet par sirf business ki public information dikhayi ja rahi hai. Personal account details aur email share nahi kiye jaate.</p>
   </div>
 </div>
@@ -199,6 +219,12 @@ footer .logo{margin-bottom:8px}
     <button type="button" onclick="publishBusiness()">Make My Business Public</button>
     <button type="button" class="secondary" onclick="hideBusiness()">Hide My Business</button>
     <p class="small">Your business is private in the directory until you choose to publish it. Public listings show business details only, not your email or personal account information.</p>
+    <div class="inquiry-box" id="memberInbox">
+      <h3 class="inbox-title">Business Inquiry Inbox</h3>
+      <p class="inquiry-note">Yahan aapko received aur sent inquiries dikhengi. Sirf aap aur doosra participant inquiry padh sakte hain.</p>
+      <button type="button" class="secondary" onclick="loadInquiries()">Refresh Inbox</button>
+      <div id="inquiryInboxList" aria-live="polite">Loading inquiries...</div>
+    </div>
     <button type="button" class="secondary" onclick="logOut()">Logout</button>
     <p id="profileMessage" role="status"></p>
   </div>
@@ -218,6 +244,7 @@ const SUPABASE_KEY = "sb_publishable_XSoYOWd138rWlrHm7iRVIw_naiYZF9D";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
+let activeBusiness = null;
 
 function $(id){return document.getElementById(id)}
 function message(id,text){$(id).textContent=text}
@@ -265,6 +292,7 @@ function showMemberPanel(profile){
   $("viewDescription").textContent=profile.business_description||"-";$("viewCategory").textContent=profile.business_category||"-";$("viewProducts").textContent=profile.products_services||"-";$("viewLocation").textContent=profile.business_location||"-";
   $("editName").value=profile.full_name||"";$("editBusiness").value=profile.business_name||"";$("editType").value=profile.member_type||"";$("editCity").value=profile.city||"";
   $("editDescription").value=profile.business_description||"";$("editCategory").value=profile.business_category||"";$("editProducts").value=profile.products_services||"";$("editLocation").value=profile.business_location||"";
+  loadInquiries();
 }
 async function saveProfile(){
   if(!currentUser)return message("profileMessage","Please login again.");
@@ -333,18 +361,34 @@ function renderDirectory(data){
   });
 }
 function showBusinessDetails(item){
+  activeBusiness=item;
   $("detailBusinessName").textContent=item.business_name||"Business Profile";
   $("detailMemberType").textContent=item.member_type||"Not provided";
   $("detailCity").textContent=item.city||"Not provided";
   $("detailCategory").textContent=item.business_category||"Not provided";
   $("detailDescription").textContent=item.business_description||"Not provided";
   $("detailProducts").textContent=item.products_services||"Not provided";
+  $("inquiryFeedback").textContent="";
+  $("inquirySubject").value="";$("inquiryMessage").value="";
+  if(currentUser){
+    $("inquiryForm").classList.remove("hidden");
+    $("inquiryLoginNote").classList.add("hidden");
+    $("inquirySenderName").value=$("viewName").textContent==="-"?"":$("viewName").textContent;
+    if(currentUser.id===item.user_id){
+      $("inquiryForm").classList.add("hidden");
+      $("inquiryFeedback").textContent="Aap apne hi business ko inquiry nahi bhej sakte.";
+    }
+  }else{
+    $("inquiryForm").classList.add("hidden");
+    $("inquiryLoginNote").classList.remove("hidden");
+  }
   $("businessDetailModal").classList.remove("hidden");
   document.body.style.overflow="hidden";
 }
 function closeBusinessDetails(event){
   if(event&&event.target!==$("businessDetailModal"))return;
   $("businessDetailModal").classList.add("hidden");
+  activeBusiness=null;
   document.body.style.overflow="";
 }
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeBusinessDetails();});
@@ -357,12 +401,81 @@ async function loadDirectory(){
   if(!$("directoryCards")||!msg)return;
   msg.textContent="Loading public business listings...";
   const {data,error}=await db.from("business_directory")
-    .select("business_name,member_type,city,business_category,business_description,products_services")
+    .select("user_id,business_name,member_type,city,business_category,business_description,products_services")
     .eq("is_public",true).order("created_at",{ascending:false});
   if(error){msg.textContent="Directory loading error: "+error.message;return}
   directoryListings=data||[];
   filterDirectory();
 }
+
+async function sendBusinessInquiry(){
+  if(!currentUser){$("inquiryFeedback").textContent="Please login to send an inquiry.";return}
+  if(!activeBusiness||!activeBusiness.user_id){$("inquiryFeedback").textContent="Business owner details unavailable. Please refresh the directory.";return}
+  if(currentUser.id===activeBusiness.user_id){$("inquiryFeedback").textContent="You cannot send an inquiry to your own business.";return}
+  const senderName=$("inquirySenderName").value.trim();
+  const subject=$("inquirySubject").value.trim();
+  const body=$("inquiryMessage").value.trim();
+  if(senderName.length<2||senderName.length>100)return $("inquiryFeedback").textContent="Name 2 se 100 characters ka hona chahiye.";
+  if(subject.length<3||subject.length>150)return $("inquiryFeedback").textContent="Subject 3 se 150 characters ka hona chahiye.";
+  if(body.length<10||body.length>3000)return $("inquiryFeedback").textContent="Message 10 se 3000 characters ka hona chahiye.";
+  const button=$("sendInquiryButton");button.disabled=true;
+  $("inquiryFeedback").textContent="Sending inquiry...";
+  const {error}=await db.from("business_inquiries").insert({
+    business_owner_id:activeBusiness.user_id,
+    sender_user_id:currentUser.id,
+    business_name:activeBusiness.business_name||"Business",
+    sender_name:senderName,
+    subject:subject,
+    message:body
+  });
+  button.disabled=false;
+  if(error){$("inquiryFeedback").textContent="Inquiry send error: "+error.message;return}
+  $("inquiryFeedback").textContent="Inquiry successfully sent. Business owner can view it in their TrustMeet Inbox.";
+  $("inquirySubject").value="";$("inquiryMessage").value="";
+  loadInquiries();
+}
+async function loadInquiries(){
+  const box=$("inquiryInboxList");
+  if(!box)return;
+  if(!currentUser){box.textContent="Please login to view your inquiries.";return}
+  box.textContent="Loading inquiries...";
+  const {data,error}=await db.from("business_inquiries").select("*")
+    .or("sender_user_id.eq."+currentUser.id+",business_owner_id.eq."+currentUser.id)
+    .order("created_at",{ascending:false});
+  if(error){box.textContent="Inbox loading error: "+error.message;return}
+  box.replaceChildren();
+  if(!data||data.length===0){box.textContent="Abhi koi inquiry nahi hai.";return}
+  data.forEach(item=>{
+    const card=document.createElement("div");card.className="inquiry-item";
+    const heading=document.createElement("h4");heading.textContent=item.business_name||"Business Inquiry";
+    const direction=document.createElement("div");direction.className="inquiry-meta";
+    const received=item.business_owner_id===currentUser.id;
+    direction.textContent=(received?"Received from: ":"Sent by you: ")+(received?(item.sender_name||"TrustMeet member"):"You")+" • "+new Date(item.created_at).toLocaleString();
+    const subject=document.createElement("p");subject.textContent="Subject: "+(item.subject||"");
+    const body=document.createElement("p");body.textContent=item.message||"";
+    const status=document.createElement("div");status.className="inquiry-meta";status.textContent="Status: "+(item.status||"new").toUpperCase();
+    card.append(heading,direction,subject,body,status);
+    if(received){
+      const label=document.createElement("label");label.textContent="Update status";
+      const select=document.createElement("select");
+      ["new","read","replied","closed"].forEach(value=>{
+        const option=document.createElement("option");option.value=value;option.textContent=value.charAt(0).toUpperCase()+value.slice(1);select.append(option);
+      });
+      select.value=["new","read","replied","closed"].includes(item.status)?item.status:"new";
+      select.addEventListener("change",()=>updateInquiryStatus(item.id,select.value,select));
+      card.append(label,select);
+    }
+    box.append(card);
+  });
+}
+async function updateInquiryStatus(id,status,control){
+  control.disabled=true;
+  const {error}=await db.from("business_inquiries").update({status}).eq("id",id).eq("business_owner_id",currentUser.id);
+  control.disabled=false;
+  if(error){alert("Status update error: "+error.message);return}
+  loadInquiries();
+}
+
 async function logOut(){
   const {error}=await db.auth.signOut();
   if(error)return message("profileMessage","Logout error: "+error.message);
