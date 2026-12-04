@@ -62,6 +62,8 @@ textarea{min-height:90px;resize:vertical}
 .inquiry-item p{white-space:pre-wrap;line-height:1.6;margin:8px 0;color:#4e5b70}
 .inquiry-meta{font-size:12px;color:#738096}
 .inquiry-item select{max-width:220px}
+.inquiry-reply{margin-top:14px;padding-top:12px;border-top:1px solid #edf0f4}
+.inquiry-reply-text{background:#f7f8fb;border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#263750}
 .detail-panel .detail-label{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#987128;font-weight:800;margin:18px 0 5px}
 .detail-panel .detail-value{color:#344158;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 .detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -455,6 +457,14 @@ async function loadInquiries(){
     const body=document.createElement("p");body.textContent=item.message||"";
     const status=document.createElement("div");status.className="inquiry-meta";status.textContent="Status: "+(item.status||"new").toUpperCase();
     card.append(heading,direction,subject,body,status);
+
+    if(item.owner_reply){
+      const replyWrap=document.createElement("div");replyWrap.className="inquiry-reply";
+      const replyTitle=document.createElement("strong");replyTitle.textContent="Business owner reply";
+      const replyText=document.createElement("div");replyText.className="inquiry-reply-text";replyText.textContent=item.owner_reply;
+      replyWrap.append(replyTitle,replyText);card.append(replyWrap);
+    }
+
     if(received){
       const label=document.createElement("label");label.textContent="Update status";
       const select=document.createElement("select");
@@ -464,6 +474,14 @@ async function loadInquiries(){
       select.value=["new","read","replied","closed"].includes(item.status)?item.status:"new";
       select.addEventListener("change",()=>updateInquiryStatus(item.id,select.value,select));
       card.append(label,select);
+
+      const replyBox=document.createElement("div");replyBox.className="inquiry-reply";
+      const replyLabel=document.createElement("label");replyLabel.textContent="Reply to this inquiry";
+      const textarea=document.createElement("textarea");textarea.maxLength=3000;textarea.minLength=2;textarea.placeholder="Write your reply (2–3000 characters)";
+      textarea.value=item.owner_reply||"";
+      const send=document.createElement("button");send.type="button";send.textContent=item.owner_reply?"Update Reply":"Send Reply";
+      send.addEventListener("click",()=>saveInquiryReply(item.id,textarea.value,send));
+      replyBox.append(replyLabel,textarea,send);card.append(replyBox);
     }
     box.append(card);
   });
@@ -473,6 +491,19 @@ async function updateInquiryStatus(id,status,control){
   const {error}=await db.from("business_inquiries").update({status}).eq("id",id).eq("business_owner_id",currentUser.id);
   control.disabled=false;
   if(error){alert("Status update error: "+error.message);return}
+  loadInquiries();
+}
+async function saveInquiryReply(id,reply,button){
+  const cleanReply=reply.trim();
+  if(cleanReply.length<2||cleanReply.length>3000){alert("Reply 2 se 3000 characters ka hona chahiye.");return}
+  button.disabled=true;button.textContent="Sending...";
+  const {error}=await db.from("business_inquiries").update({
+    owner_reply:cleanReply,
+    replied_at:new Date().toISOString(),
+    status:"replied"
+  }).eq("id",id).eq("business_owner_id",currentUser.id);
+  button.disabled=false;
+  if(error){button.textContent="Send Reply";alert("Reply save error: "+error.message);return}
   loadInquiries();
 }
 
