@@ -51,6 +51,14 @@ textarea{min-height:90px;resize:vertical}
 .filter-actions button{margin:0}
 #directoryCount{font-size:13px;color:#647086;margin:12px 0 0}
 .profile-line b{color:var(--navy)}
+.detail-overlay{position:fixed;inset:0;z-index:50;background:rgba(3,12,27,.78);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.detail-panel{width:min(100%,720px);max-height:90vh;overflow-y:auto;background:#fff;border:1px solid #e7d7ae;border-radius:18px;padding:26px;box-shadow:0 25px 70px #0005}
+.detail-panel h2{color:var(--navy);margin:4px 0 18px;font-size:clamp(24px,4vw,34px)}
+.detail-panel .detail-label{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#987128;font-weight:800;margin:18px 0 5px}
+.detail-panel .detail-value{color:#344158;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.detail-top .close-detail{background:var(--navy);color:#fff;padding:10px 15px;margin:0}
+.view-details{background:var(--navy);color:#fff;box-shadow:none;margin-top:10px}
 .secondary{background:var(--navy);color:#fff;margin-top:10px}
 footer{background:var(--navy);color:#fff;text-align:center;padding:35px 20px;line-height:1.8}
 footer .logo{margin-bottom:8px}
@@ -124,6 +132,19 @@ footer .logo{margin-bottom:8px}
   <div id="directoryMessage" class="notice">Loading public business listings...</div>
   <div id="directoryCards" class="cards"></div>
 </section>
+
+<div id="businessDetailModal" class="detail-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detailBusinessName" onclick="closeBusinessDetails(event)">
+  <div class="detail-panel" onclick="event.stopPropagation()">
+    <div class="detail-top"><span class="eyebrow">Public business profile</span><button type="button" class="close-detail" onclick="closeBusinessDetails()" aria-label="Close business details">Close</button></div>
+    <h2 id="detailBusinessName"></h2>
+    <div class="detail-label">Member Type</div><p class="detail-value" id="detailMemberType"></p>
+    <div class="detail-label">City</div><p class="detail-value" id="detailCity"></p>
+    <div class="detail-label">Business Category</div><p class="detail-value" id="detailCategory"></p>
+    <div class="detail-label">Business Description</div><p class="detail-value" id="detailDescription"></p>
+    <div class="detail-label">Products &amp; Services</div><p class="detail-value" id="detailProducts"></p>
+    <p class="small" style="margin-top:22px">TrustMeet par sirf business ki public information dikhayi ja rahi hai. Personal account details aur email share nahi kiye jaate.</p>
+  </div>
+</div>
 
 <section id="account">
   <div class="container" id="authBox">
@@ -307,9 +328,26 @@ function renderDirectory(data){
     const title=document.createElement("h3");title.textContent=item.business_name||"Business";
     const meta=document.createElement("p");meta.textContent=[item.member_type,item.business_category,item.city].filter(Boolean).join(" • ");
     const desc=document.createElement("p");desc.textContent=item.business_description||item.products_services||"Business details not provided.";
-    card.append(title,meta,desc);box.append(card);
+    const details=document.createElement("button");details.type="button";details.className="view-details";details.textContent="View Details";details.addEventListener("click",()=>showBusinessDetails(item));
+    card.append(title,meta,desc,details);box.append(card);
   });
 }
+function showBusinessDetails(item){
+  $("detailBusinessName").textContent=item.business_name||"Business Profile";
+  $("detailMemberType").textContent=item.member_type||"Not provided";
+  $("detailCity").textContent=item.city||"Not provided";
+  $("detailCategory").textContent=item.business_category||"Not provided";
+  $("detailDescription").textContent=item.business_description||"Not provided";
+  $("detailProducts").textContent=item.products_services||"Not provided";
+  $("businessDetailModal").classList.remove("hidden");
+  document.body.style.overflow="hidden";
+}
+function closeBusinessDetails(event){
+  if(event&&event.target!==$("businessDetailModal"))return;
+  $("businessDetailModal").classList.add("hidden");
+  document.body.style.overflow="";
+}
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeBusinessDetails();});
 function clearDirectoryFilters(){
   $("filterName").value="";$("filterCity").value="";$("filterCategory").value="";$("filterMemberType").value="";
   filterDirectory();
