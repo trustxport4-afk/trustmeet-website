@@ -406,19 +406,6 @@ const SUPABASE_URL = "https://xwpfcteijaapvspymnii.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XSoYOWd138rWlrHm7iRVIw_naiYZF9D";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  fetch(SUPABASE_URL + "/auth/v1/settings", {
-  method: "GET",
-  headers: {
-    "apikey": SUPABASE_KEY
-  }
-})
-.then(async response => {
-  const result = await response.text();
-  alert("Supabase Test: HTTP " + response.status + "\n" + result.slice(0, 250));
-})
-.catch(error => {
-  alert("Network Error: " + error.message);
-});
   console.log("TrustMeet Supabase:", window.supabase ? "Library Loaded" : "Library Missing");
 let currentUser = null;
 let activeBusiness = null;
