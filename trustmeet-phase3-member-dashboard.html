@@ -198,7 +198,7 @@ section{scroll-margin-top:95px}
 .phase2-cta{padding:44px 20px;text-align:center;background:linear-gradient(110deg,#f7f3e9,#fff 50%,#f1e8d3)}
 .phase2-cta h2{color:var(--navy);font-size:clamp(25px,3vw,34px);margin:0 0 10px}
 .phase2-cta p{color:#5c687b;line-height:1.7;margin:0 auto 18px;max-width:650px}
-.footer-inner{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:30px;text-align:left}
+.footer-inner{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:24px;text-align:left}
 .footer-brand p{max-width:390px;color:#c5cfdd;font-size:13px;line-height:1.8}
 .footer-col h3{color:var(--gold-light);font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:4px 0 14px}
 .footer-col a{display:block;width:fit-content;color:#e6ebf2;text-decoration:none;font-size:13px;margin:10px 0}
@@ -328,6 +328,18 @@ section{scroll-margin-top:95px}
   #memberPanel button{max-width:100%;white-space:normal}
 }
 
+
+/* Launch legal pages and contact information */
+.legal-section{max-width:1000px;margin:28px auto;padding:clamp(22px,4vw,42px);background:#fff;border:1px solid #e7e0d2;border-radius:18px;box-shadow:0 14px 35px #071a3212}
+.legal-section h2{color:var(--navy);font-size:clamp(25px,3vw,34px);margin:0 0 10px}
+.legal-section h3{color:#9a742b;font-size:17px;margin:24px 0 8px}
+.legal-section p,.legal-section li{color:#4f5d72;line-height:1.75;font-size:14px}
+.legal-section ul{padding-left:22px}
+.legal-updated{font-size:12px;color:#758196;margin-bottom:22px}
+.legal-contact{color:#f5dfa0!important}
+.legal-section a{color:#8b6726}
+@media(max-width:650px){.legal-section{margin:18px 0;padding:22px}}
+
 </style>
 </head>
 <body>
@@ -439,8 +451,8 @@ section{scroll-margin-top:95px}
     <div class="detail-label">Products &amp; Services</div><p class="detail-value" id="detailProducts"></p>
     <div class="inquiry-box">
       <h3>Send Business Inquiry</h3>
-      <p class="inquiry-note">Apna message TrustMeet ke through bhejein. Aapka personal email ya phone public nahi dikhaya jayega.</p>
-      <div id="inquiryLoginNote" class="notice hidden">Inquiry bhejne ke liye pehle login karein.</div>
+      <p class="inquiry-note">Send your message through TrustMeet. Your personal email address and phone number are not displayed publicly.</p>
+      <div id="inquiryLoginNote" class="notice hidden">Please log in to send a business inquiry.</div>
       <div id="inquiryForm">
         <label for="inquirySenderName">Your Name</label><input id="inquirySenderName" type="text" maxlength="100" placeholder="Your name">
         <label for="inquirySubject">Subject</label><input id="inquirySubject" type="text" maxlength="150" placeholder="What is your inquiry about?">
@@ -449,7 +461,7 @@ section{scroll-margin-top:95px}
       </div>
       <p id="inquiryFeedback" role="status"></p>
     </div>
-    <p class="small" style="margin-top:22px">TrustMeet par sirf business ki public information dikhayi ja rahi hai. Personal account details aur email share nahi kiye jaate.</p>
+    <p class="small" style="margin-top:22px">Only business information that a member chooses to make public is displayed. Private account details and email addresses are not shown in public business listings.</p>
   </div>
 </div>
 
@@ -473,8 +485,8 @@ section{scroll-margin-top:95px}
 
   <div class="catalogue-form" id="catalogueMemberTools">
     <h3>Member Catalogue Manager</h3>
-    <p class="inquiry-note">Login karke apni product ya service listing add karein. Listing pehle Private rahegi; public karna aapke control mein hai.</p>
-    <div id="catalogueLoginNotice" class="notice">Catalogue manage karne ke liye member account se login karein.</div>
+    <p class="inquiry-note">Log in to add a product or service listing. Listings are private by default; you control whether to make them public.</p>
+    <div id="catalogueLoginNotice" class="notice">Please log in with your member account to manage your catalogue.</div>
     <div id="catalogueEditor" class="hidden">
       <h3 id="catalogueFormTitle">Add a Product or Service</h3>
       <label for="listingType">Listing Type</label>
@@ -566,7 +578,7 @@ section{scroll-margin-top:95px}
     </div>
     <div id="forgotPasswordForm" class="hidden">
       <h3>Reset Your Password</h3>
-      <p class="inquiry-note">Apne registered email par password reset link mangwayein.</p>
+      <p class="inquiry-note">Request a password reset link using your registered email address.</p>
       <label for="forgotPasswordEmail">Registered Email</label>
       <input id="forgotPasswordEmail" type="email" autocomplete="email" placeholder="Your registered email">
       <button id="sendResetLinkButton" type="button" onclick="sendPasswordReset()">Send Reset Link</button>
@@ -628,7 +640,7 @@ section{scroll-margin-top:95px}
 
     <div class="inquiry-box" id="memberVerification">
       <h3 class="inbox-title">Business Verification (Optional)</h3>
-      <p class="inquiry-note">Verification request dena optional hai. Documents ya registration number na ho tab bhi aap Details Only option se request bhej sakte hain. Verified badge sirf TrustMeet review ke baad milega.</p>
+      <p class="inquiry-note">Business verification is optional. If you do not have documents or a registration number, you may submit a request using the Details Only option. A Verified badge is displayed only after TrustMeet has reviewed the request.</p>
       <div id="verificationForm">
         <label for="verificationBusinessName">Business Name</label>
         <input id="verificationBusinessName" type="text" maxlength="150" placeholder="Your business name">
@@ -656,14 +668,14 @@ section{scroll-margin-top:95px}
         <p id="memberVerificationMessage" class="catalogue-status" role="status"></p>
       </div>
       <h3 class="inbox-title" style="margin-top:22px">My Verification Status &amp; History</h3>
-      <p class="inquiry-note">Aap sirf apni requests aur unka latest review status dekh sakte hain.</p>
+      <p class="inquiry-note">You can view only your own verification requests and their latest review status.</p>
       <button type="button" class="secondary" onclick="loadMyVerificationRequests()">Refresh Verification Status</button>
       <div id="myVerificationRequests" aria-live="polite">Loading your verification status...</div>
     </div>
 
     <div class="inquiry-box" id="memberInbox">
       <h3 class="inbox-title">Business Inquiry Inbox</h3>
-      <p class="inquiry-note">Yahan aapko received aur sent inquiries dikhengi. Sirf aap aur doosra participant inquiry padh sakte hain.</p>
+      <p class="inquiry-note">Your sent and received business inquiries appear here. An inquiry is visible only to its sender and the relevant business owner.</p>
       <button type="button" class="secondary" onclick="loadInquiries()">Refresh Inbox</button>
       <div id="inquiryInboxList" aria-live="polite">Loading inquiries...</div>
     </div>
@@ -672,6 +684,76 @@ section{scroll-margin-top:95px}
   </div>
 </section>
 </main>
+
+
+<section class="legal-section" id="privacy-policy">
+  <h2>Privacy Policy</h2>
+  <p class="legal-updated">Effective date: 5 December 2026</p>
+  <h3>1. About TrustMeet</h3>
+  <p>TrustMeet is an independently operated business networking platform. It is not currently registered as a company. TrustMeet helps buyers, sellers, suppliers, manufacturers, wholesalers and entrepreneurs discover businesses and communicate about potential business opportunities.</p>
+  <h3>2. Information We Collect</h3>
+  <p>Depending on how you use the platform, TrustMeet may process account details such as your name and email address; business profile information such as business name, member type, city, category and description; product and service listing details; business inquiries and messages; and information you choose to provide in a voluntary business verification request. Technical information may also be processed by the services that host and operate the website.</p>
+  <h3>3. How Information Is Used</h3>
+  <ul>
+    <li>To create and manage member accounts and profiles.</li>
+    <li>To display business profiles and catalogue listings when members choose to make them public.</li>
+    <li>To deliver business inquiries to the intended business owner.</li>
+    <li>To review voluntary verification requests and manage member support.</li>
+    <li>To maintain, troubleshoot and protect the platform and improve its features.</li>
+  </ul>
+  <h3>4. Public and Private Information</h3>
+  <p>Business directory listings and catalogue items are controlled by the visibility settings provided on the platform. Members should review those settings before publishing information. Account information and private profile details are not intended to appear in public listings. Business inquiries are intended to be accessible only to the sender and the relevant business owner, subject to the platform's access controls.</p>
+  <h3>5. Sharing and Service Providers</h3>
+  <p>TrustMeet does not sell members' personal information. Information may be shared with the recipient of an inquiry, authorised TrustMeet administrators who review verification requests or handle support matters, technology providers that host or operate the platform, or other parties where disclosure is required by law or reasonably necessary to protect the platform and its members.</p>
+  <h3>6. Security</h3>
+  <p>TrustMeet uses database access controls and other safeguards intended to protect member information. No online service can guarantee absolute security. Members should keep their passwords confidential and contact TrustMeet if they suspect unauthorised access to their account.</p>
+  <h3>7. Retention and Requests</h3>
+  <p>Information may be retained for as long as reasonably necessary to operate the platform, provide its features, address security concerns, resolve disputes and comply with applicable legal requirements. To request access, correction or deletion of your information, contact <a href="mailto:trustxport4@gmail.com">trustxport4@gmail.com</a>. TrustMeet may need to verify your identity and may retain information where required by law or for legitimate security and dispute-resolution purposes.</p>
+  <h3>8. International Use</h3>
+  <p>TrustMeet may be accessed from different countries. Technology providers may process information in the locations where their services operate. Applicable legal requirements will be considered when handling personal information.</p>
+  <h3>9. Children's Privacy</h3>
+  <p>TrustMeet is intended for adults using the platform for business or professional purposes. Children should not create accounts or submit personal information.</p>
+  <h3>10. Updates and Contact</h3>
+  <p>This policy may be updated as the platform develops. The latest version will be published on this page. For privacy questions or requests, contact <a href="mailto:trustxport4@gmail.com">trustxport4@gmail.com</a>.</p>
+</section>
+
+<section class="legal-section" id="terms-conditions">
+  <h2>Terms &amp; Conditions</h2>
+  <p class="legal-updated">Effective date: 5 December 2026</p>
+  <h3>1. About These Terms</h3>
+  <p>TrustMeet is an independently operated business networking platform and is not currently registered as a company. By accessing or using TrustMeet, you agree to these Terms &amp; Conditions. If you do not agree, do not use the platform.</p>
+  <h3>2. Platform Purpose</h3>
+  <p>TrustMeet provides tools for buyers, sellers, suppliers, manufacturers, wholesalers and entrepreneurs to create business profiles, discover public business listings, explore products and services, send and receive business inquiries, and submit voluntary business verification requests.</p>
+  <h3>3. Member Responsibilities</h3>
+  <ul>
+    <li>Provide accurate and truthful account and business information.</li>
+    <li>Keep your login credentials confidential and use your own account.</li>
+    <li>Publish only information you are authorised to share.</li>
+    <li>Communicate respectfully and do not send spam, fraudulent or misleading messages.</li>
+    <li>Do not impersonate another person or business or use the platform for unlawful activity.</li>
+    <li>Respect other members' privacy and intellectual property rights.</li>
+  </ul>
+  <h3>4. Listings and Business Inquiries</h3>
+  <p>Members are responsible for the accuracy of their business profiles, listings, product descriptions, prices, availability and claims. An inquiry is a communication tool only. TrustMeet does not guarantee that an inquiry will receive a response or result in a transaction.</p>
+  <h3>5. Independent Transactions</h3>
+  <p>Unless a separate written agreement expressly says otherwise, TrustMeet is not the buyer, seller, manufacturer or supplier in transactions between members. Members independently negotiate and agree on prices, quality, delivery, payment, contracts and other commercial terms. TrustMeet does not currently provide escrow or payment protection for member-to-member transactions. Members should independently check the identity, credentials and reliability of another party before making payments or entering an agreement.</p>
+  <h3>6. Business Verification</h3>
+  <p>Business verification is voluntary. Submitting a request does not mean a business is verified. A Verified status is displayed only after an authorised TrustMeet review. Verification reflects only the information and checks actually reviewed; it is not a guarantee of a member's future conduct, financial position, product quality or transaction performance.</p>
+  <h3>7. Public and Private Listings</h3>
+  <p>Members are responsible for reviewing available visibility settings before publishing business profiles or catalogue listings. Members should not publish confidential, sensitive or third-party information without proper authority.</p>
+  <h3>8. Prohibited Activities and Enforcement</h3>
+  <p>Fraud, impersonation, misleading listings, abusive messages, spam, unlawful activity, unauthorised access attempts and interference with platform security are prohibited. TrustMeet may investigate reported misuse and restrict, suspend or remove accounts or content where reasonably necessary to protect the platform or its members, subject to applicable law.</p>
+  <h3>9. Fees and Future Paid Features</h3>
+  <p>Basic TrustMeet features are currently offered free of charge. Optional paid features may be introduced in the future. Any applicable price and billing terms will be communicated before a member is asked to purchase a paid feature.</p>
+  <h3>10. Intellectual Property</h3>
+  <p>TrustMeet branding, design and original platform content belong to their respective rights holders. Members remain responsible for the content they submit and must have the necessary rights or permissions to publish it. Members permit TrustMeet to display submitted content as reasonably necessary to operate the platform and provide its features.</p>
+  <h3>11. Availability and Liability</h3>
+  <p>TrustMeet may update, maintain, suspend or discontinue features as reasonably required. We aim to keep the platform available but do not guarantee uninterrupted or error-free service. To the extent permitted by applicable law, TrustMeet is not responsible for independent member conduct, member-provided inaccuracies or disputes and losses arising from transactions between members. Nothing in these Terms excludes liability that cannot legally be excluded.</p>
+  <h3>12. Governing Law and Contact</h3>
+  <p>These Terms are intended to be governed by the laws of India, subject to applicable legal requirements and the jurisdiction of competent courts. For questions, complaints or support, contact <a href="mailto:trustxport4@gmail.com">trustxport4@gmail.com</a>.</p>
+  <h3>13. Changes to These Terms</h3>
+  <p>TrustMeet may update these Terms as the platform develops. Updated Terms will be published on this page with a revised effective date.</p>
+</section>
 
 <footer>
   <div class="footer-inner">
@@ -692,6 +774,13 @@ section{scroll-margin-top:95px}
       <a href="#trust-and-transparency">Trust &amp; Transparency</a>
       <a href="#account" onclick="showLogin()">Member Login</a>
       <a href="#account" onclick="showSignup()">Join TrustMeet</a>
+    </div>
+    <div class="footer-col">
+      <h3>Information &amp; Support</h3>
+      <a href="#privacy-policy">Privacy Policy</a>
+      <a href="#terms-conditions">Terms &amp; Conditions</a>
+      <a href="mailto:trustxport4@gmail.com">Contact Support</a>
+      <a class="legal-contact" href="mailto:trustxport4@gmail.com">trustxport4@gmail.com</a>
     </div>
   </div>
   <div class="footer-bottom"><p class="small">© 2026 TrustMeet. All rights reserved.</p></div>
@@ -741,15 +830,15 @@ async function sendPasswordReset(){
 async function saveNewPassword(){
   const password=$("newPassword").value;
   const confirmPassword=$("confirmNewPassword").value;
-  if(password.length<8){message("recoveryMessage","Password kam se kam 8 characters ka hona chahiye.");return}
-  if(password!==confirmPassword){message("recoveryMessage","Dono passwords match nahi karte.");return}
+  if(password.length<8){message("recoveryMessage","Your password must contain at least 8 characters.");return}
+  if(password!==confirmPassword){message("recoveryMessage","The passwords do not match.");return}
   const button=$("saveNewPasswordButton");button.disabled=true;
   message("recoveryMessage","Updating password...");
   const {error}=await db.auth.updateUser({password});
   button.disabled=false;
   if(error){message("recoveryMessage","Password update error: "+error.message);return}
   $("newPassword").value="";$("confirmNewPassword").value="";
-  message("recoveryMessage","Password successfully updated. Aap ab apne naye password se login kar sakte hain.");
+  message("recoveryMessage","Password updated successfully. You can now log in using your new password.");
   await db.auth.signOut();
   currentUser=null;
   $("memberPanel").classList.add("hidden");$("authBox").classList.remove("hidden");
@@ -844,7 +933,7 @@ function renderVerificationRequests(){
   const rows=verificationRequests.filter(row=>!filter||row.status===filter);
   box.replaceChildren();
   msg.textContent="Showing "+rows.length+" of "+verificationRequests.length+" verification request(s).";
-  if(rows.length===0){box.textContent="Is filter mein koi verification request nahi hai.";return}
+  if(rows.length===0){box.textContent="There are no verification requests matching this filter.";return}
   rows.forEach(row=>{
     const card=document.createElement("article");card.className="verification-card";
     const title=document.createElement("h3");title.textContent=row.business_name||"Business name not provided";
@@ -888,9 +977,9 @@ async function loadVerificationRequests(){
 async function updateVerificationStatus(id,status,reviewNote,button){
   if(!isSuperAdmin||!currentUser){alert("Super Admin access required.");return}
   if(!["under_review","verified","rejected","more_information_required"].includes(status))return;
-  const confirmation=status==="verified"?"Is business ko Verified approve karna hai?":
-    status==="rejected"?"Is verification request ko Reject karna hai?":
-    status==="more_information_required"?"Member se additional information maangni hai?":"Request ko Under Review mark karna hai?";
+  const confirmation=status==="verified"?"Are you sure you want to mark this business as Verified?":
+    status==="rejected"?"Are you sure you want to reject this verification request?":
+    status==="more_information_required"?"Do you want to request additional information from this member?":"Are you sure you want to mark this request as Under Review?";
   if(!confirm(confirmation))return;
   button.disabled=true;
   const {error}=await db.from("verification_requests").update({
@@ -913,9 +1002,9 @@ async function submitVerificationRequest(){
   const reference=$("verificationReference").value.trim();
   if(businessName.length<2||businessName.length>150)return message("memberVerificationMessage","Business name 2–150 characters ka hona chahiye.");
   if(businessType.length<2||businessType.length>100)return message("memberVerificationMessage","Business type 2–100 characters ka hona chahiye.");
-  if(country.length<2||country.length>100)return message("memberVerificationMessage","Country enter karein.");
-  if(city.length<2||city.length>100)return message("memberVerificationMessage","City enter karein.");
-  if(reference.length>150)return message("memberVerificationMessage","Registration reference maximum 150 characters ho sakta hai.");
+  if(country.length<2||country.length>100)return message("memberVerificationMessage","Please enter a country.");
+  if(city.length<2||city.length>100)return message("memberVerificationMessage","Please enter a city.");
+  if(reference.length>150)return message("memberVerificationMessage","The registration reference must be 150 characters or fewer.");
   const button=$("submitVerificationButton");button.disabled=true;
   message("memberVerificationMessage","Submitting verification request...");
   const {error}=await db.from("verification_requests").insert({
@@ -945,7 +1034,7 @@ async function loadMyVerificationRequests(){
     .eq("user_id",currentUser.id).order("created_at",{ascending:false});
   if(error){box.textContent="Verification status loading error: "+error.message;return}
   box.replaceChildren();
-  if(!data||data.length===0){box.textContent="Aapne abhi koi verification request submit nahi ki hai. Request dena optional hai.";return}
+  if(!data||data.length===0){box.textContent="You have not submitted any verification requests yet. Verification is optional.";return}
   data.forEach(row=>{
     const card=document.createElement("article");card.className="verification-card";
     const title=document.createElement("h3");title.textContent=row.business_name||"Business verification";
@@ -984,7 +1073,7 @@ async function publishBusiness(){
     products_services:$("editProducts").value.trim(),
     is_public:true
   };
-  if(!listing.business_name||!listing.city)return message("profileMessage","Business name aur city zaroor bharein.");
+  if(!listing.business_name||!listing.city)return message("profileMessage","Please enter both the business name and city.");
   message("profileMessage","Publishing business...");
   const {error}=await db.from("business_directory").upsert(listing,{onConflict:"user_id"});
   if(error)return message("profileMessage","Publish error: "+error.message);
@@ -1017,7 +1106,7 @@ function renderDirectory(data){
   if(!box||!msg)return;
   box.replaceChildren();
   if(count)count.textContent="Showing "+data.length+" of "+directoryListings.length+" public business(es)";
-  if(directoryListings.length===0){msg.textContent="Abhi koi public business listing nahi hai.";return}
+  if(directoryListings.length===0){msg.textContent="There are no public business listings yet.";return}
   if(data.length===0){msg.textContent="No matching businesses found. Try changing or clearing your filters.";return}
   msg.textContent="Public business listings";
   data.forEach(item=>{
@@ -1045,7 +1134,7 @@ function showBusinessDetails(item){
     $("inquirySenderName").value=$("viewName").textContent==="-"?"":$("viewName").textContent;
     if(currentUser.id===item.user_id){
       $("inquiryForm").classList.add("hidden");
-      $("inquiryFeedback").textContent="Aap apne hi business ko inquiry nahi bhej sakte.";
+      $("inquiryFeedback").textContent="You cannot send an inquiry to your own business.";
     }
   }else{
     $("inquiryForm").classList.add("hidden");
@@ -1113,7 +1202,7 @@ async function loadInquiries(){
     .order("created_at",{ascending:false});
   if(error){box.textContent="Inbox loading error: "+error.message;return}
   box.replaceChildren();
-  if(!data||data.length===0){box.textContent="Abhi koi inquiry nahi hai.";return}
+  if(!data||data.length===0){box.textContent="There are no inquiries yet.";return}
   data.forEach(item=>{
     const card=document.createElement("div");card.className="inquiry-item";
     const heading=document.createElement("h4");heading.textContent=item.business_name||"Business Inquiry";
@@ -1202,7 +1291,7 @@ function renderCatalogue(items){
   const box=$("catalogueCards"),msg=$("catalogueMessage");
   box.replaceChildren();
   $("catalogueCount").textContent="Showing "+items.length+" of "+publicCatalogueListings.length+" public listing(s)";
-  if(publicCatalogueListings.length===0){msg.textContent="Abhi koi public product ya service listing nahi hai.";return}
+  if(publicCatalogueListings.length===0){msg.textContent="There are no public product or service listings yet.";return}
   if(items.length===0){msg.textContent="No matching listings found. Search filters badal kar dekhein.";return}
   msg.textContent="Public catalogue listings";
   items.forEach(item=>{
@@ -1241,7 +1330,7 @@ async function loadMyCatalogueListings(){
       .eq("user_id",currentUser.id).order("created_at",{ascending:false});
   if(error){box.textContent="Your listings loading error: "+error.message;return}
   box.replaceChildren();
-  if(!data||data.length===0){box.textContent="Aapne abhi koi listing add nahi ki hai.";return}
+  if(!data||data.length===0){box.textContent="You have not added any listings yet.";return}
   data.forEach(item=>{
     const card=document.createElement("div");card.className="catalogue-card";
     const title=document.createElement("h3");title.textContent=item.title;
@@ -1284,8 +1373,8 @@ async function saveCatalogueListing(){
   const price=priceText===""?null:Number(priceText);
   if(title.length<2||title.length>150){$("catalogueFormMessage").textContent="Name 2 se 150 characters hona chahiye.";return}
   if(category.length<2||category.length>100){$("catalogueFormMessage").textContent="Category 2 se 100 characters honi chahiye.";return}
-  if(description.length>1500){$("catalogueFormMessage").textContent="Description maximum 1500 characters ho sakta hai.";return}
-  if(price!==null&&(!Number.isFinite(price)||price<0||price>9999999999)){$("catalogueFormMessage").textContent="Valid non-negative price enter karein.";return}
+  if(description.length>1500){$("catalogueFormMessage").textContent="The description must be 1,500 characters or fewer.";return}
+  if(price!==null&&(!Number.isFinite(price)||price<0||price>9999999999)){$("catalogueFormMessage").textContent="Please enter a valid price greater than or equal to zero.";return}
   const payload={user_id:currentUser.id,listing_type:$("listingType").value,title,category,description:description||null,price,currency:$("listingCurrency").value,unit:$("listingUnit").value.trim()||null,city:$("listingCity").value.trim()||null,updated_at:new Date().toISOString()};
   const button=$("saveListingButton");button.disabled=true;
   $("catalogueFormMessage").textContent="Saving listing...";
@@ -1309,7 +1398,7 @@ async function toggleCatalogueVisibility(item){
   await loadMyCatalogueListings();await loadPublicCatalogue();
 }
 async function deleteCatalogueListing(id){
-  if(!confirm("Is listing ko delete karna hai?"))return;
+  if(!confirm("Are you sure you want to delete this listing?"))return;
   const {error}=await db.from("product_catalogue").delete().eq("id",id).eq("user_id",currentUser.id);
   if(error){alert("Delete error: "+error.message);return}
   await loadMyCatalogueListings();await loadPublicCatalogue();
