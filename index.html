@@ -112,14 +112,86 @@ footer .logo{margin-bottom:8px}
 .verification-actions button{margin:0}
 .status-chip{display:inline-block;padding:5px 10px;border-radius:20px;background:#f2e7c9;color:#634b17;font-size:12px;font-weight:800}.verification-note{white-space:pre-wrap;background:#f7f8fb;border-radius:8px;padding:10px;margin-top:10px;color:#344158}.verification-card textarea{max-width:100%}
 
+
+/* TrustMeet premium visual layer: presentation only; existing app logic is unchanged. */
+:root{--navy:#06152b;--navy2:#102b4d;--gold:#d9b45f;--gold-light:#f5dfa0;--cream:#f7f4ed}
+body{background:#f7f8fb}
+.site-header{min-height:88px;padding:12px clamp(18px,4vw,64px);gap:22px;flex-wrap:nowrap}
+.brand-lockup{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;flex-shrink:0}
+.brand-mark{width:48px;height:48px;border:1px solid rgba(231,196,111,.9);border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 32% 25%,#24466d,#07162c 68%);box-shadow:inset 0 0 14px #e5bd6540,0 5px 18px #0008}
+.brand-mark:before,.brand-mark:after{content:"";position:absolute;inset:5px;border:1px solid #d9b45f80;border-radius:50%;transform:rotate(-28deg) scaleX(.55)}
+.brand-mark:after{transform:rotate(28deg) scaleX(.55)}
+.brand-mark span{font-size:14px;font-weight:900;letter-spacing:-1px;color:var(--gold-light);z-index:1;text-shadow:0 2px 8px #000}
+.brand-copy{display:flex;flex-direction:column;gap:2px}
+.brand-copy .logo{font-size:22px;line-height:1;letter-spacing:1.4px}
+.brand-copy small{font-size:8px;letter-spacing:1.65px;color:#c5cfdd}
+.main-nav{align-items:center;justify-content:center;gap:clamp(10px,1.7vw,25px);flex:1}
+.main-nav a{font-size:12px;font-weight:700;white-space:nowrap;color:#e8edf5;transition:color .2s}
+.main-nav a:hover{color:var(--gold-light)}
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.login-link,.join-link{height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 15px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:800;transition:.25s}
+.login-link{color:#fff;border:1px solid #ffffff45;background:#ffffff08}
+.login-link:hover{border-color:var(--gold);background:#ffffff12}
+.login-link svg{width:17px;height:17px;fill:none;stroke:var(--gold-light);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.join-link{color:#14233a;background:linear-gradient(135deg,#f7e4ad,#c99d48);box-shadow:0 5px 0 #87652b,0 10px 24px #0004}
+.join-link:hover{transform:translateY(-2px);box-shadow:0 7px 0 #87652b,0 14px 28px #0005}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:570px;padding:90px clamp(24px,8vw,120px);background:radial-gradient(ellipse at 76% 48%,#1c4166 0,#0b2341 35%,#06152b 72%);display:flex;align-items:center}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#06152b 0%,#06152bf2 42%,#06152b50 100%),url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1800&q=85') center/cover;opacity:.42}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,transparent 35%,#d9b45f0b 65%,transparent)}
+.hero-inner{position:relative;z-index:3;max-width:690px}
+.hero h1{text-shadow:0 8px 30px #0008;letter-spacing:-1.5px}
+.hero h2{color:#f4e2b4}
+.hero p{color:#d5deea}
+.hero-cta{border-radius:9px;padding:16px 25px;box-shadow:0 5px 0 #8b682d,0 15px 30px #0005}
+.hero-cta:hover{transform:translateY(-3px)}
+.hero-proof{margin-top:26px;color:#c8d2df;font-size:12px;letter-spacing:.3px}
+.proof-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#dfbd70;margin-right:8px;box-shadow:0 0 12px #dfbd70}
+.hero-orbit{position:absolute;right:7%;top:50%;width:min(38vw,430px);aspect-ratio:1;transform:translateY(-50%);z-index:1;filter:drop-shadow(0 25px 45px #0008);animation:floatGlobe 7s ease-in-out infinite}
+.globe-core{position:absolute;inset:19%;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 30% 24%,#47739a 0,#173b60 28%,#071a32 68%);border:1px solid #e5c477a8;box-shadow:inset -22px -18px 45px #0009,inset 8px 8px 28px #8bb4d34a,0 0 45px #d9b45f35}
+.globe-core:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 24px,#d8bb7940 25px 26px),repeating-linear-gradient(90deg,transparent 0 32px,#d8bb7930 33px 34px);border-radius:50%;mask-image:radial-gradient(ellipse,black 45%,transparent 72%)}
+.globe-core b{font-size:clamp(32px,5vw,62px);letter-spacing:-5px;color:#f3d88f;text-shadow:0 3px 15px #000;z-index:2}
+.globe-latitude,.globe-longitude{position:absolute;border:1px solid #e9cf8a65;border-radius:50%;inset:12% 0}
+.globe-longitude{inset:0 27%;border-width:1px}
+.orbit-ring{position:absolute;inset:7%;border:1px solid #d9b45f75;border-radius:50%;transform:rotate(-25deg) scaleY(.42)}
+.ring-two{inset:0;border-color:#8eb1d35c;transform:rotate(55deg) scaleY(.58)}
+.orbit-node{position:absolute;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,#fff0b9,#c18c32);box-shadow:0 0 20px #e7c779}
+.node-one{top:15%;left:26%}.node-two{right:8%;top:49%}.node-three{bottom:14%;left:29%}
+@keyframes floatGlobe{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 12px))}}
+.card,.catalogue-card,.directory-filters,.catalogue-tools,.catalogue-form,.container{box-shadow:0 14px 35px #071a3212;border-color:#e7e0d2}
+.card{border-radius:18px;transform-style:preserve-3d}
+.card:hover{transform:translateY(-7px) perspective(900px) rotateX(1deg);box-shadow:0 22px 45px #071a3222}
+button,.btn{transition:transform .22s,box-shadow .22s,filter .22s}
+section{scroll-margin-top:95px}
+@media(max-width:1050px){.site-header{flex-wrap:wrap;justify-content:space-between}.main-nav{order:3;flex-basis:100%;padding:8px 0 2px}.hero-orbit{right:2%;width:35vw;opacity:.8}.hero-inner{max-width:62%}}
+@media(max-width:650px){
+ .site-header{padding:12px 14px;gap:10px;justify-content:space-between}
+ .brand-mark{width:40px;height:40px}.brand-copy .logo{font-size:19px}.brand-copy small{font-size:7px;letter-spacing:1px}
+ .header-actions{gap:6px}.login-link,.join-link{height:37px;padding:0 10px;font-size:12px}
+ .main-nav{order:3;flex-basis:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:8px 2px 5px;scrollbar-width:none}
+ .main-nav::-webkit-scrollbar{display:none}.main-nav a{font-size:11px}
+ .hero{min-height:540px;padding:65px 22px 210px}
+ .hero:before{background:linear-gradient(90deg,#06152bf5,#06152bbd),url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=80') center/cover}
+ .hero-inner{max-width:100%}.hero h1{font-size:clamp(35px,10vw,48px)}
+ .hero-orbit{width:190px;right:calc(50% - 95px);top:auto;bottom:-88px;transform:none;opacity:.82}
+ @keyframes floatGlobe{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">TRUST<span class="gold">MEET</span></div>
-  <nav>
-    <a href="#home">Home</a><a href="#about">About</a><a href="#community">Community</a><a href="#directory">Business Directory</a><a href="#catalogue">Products &amp; Services</a><a id="adminNavLink" class="hidden" href="#adminDashboard">Admin</a><a href="#account">Join / Login</a>
+<header class="site-header">
+  <a class="brand-lockup" href="#home" aria-label="TrustMeet home">
+    <span class="brand-mark" aria-hidden="true"><span>TM</span></span>
+    <span class="brand-copy"><span class="logo">TRUST<span class="gold">MEET</span></span><small>GLOBAL BUSINESS CONNECTIONS</small></span>
+  </a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="#home">Home</a><a href="#about">About</a><a href="#community">Community</a><a href="#directory">Business Directory</a><a href="#catalogue">Products &amp; Services</a><a id="adminNavLink" class="hidden" href="#adminDashboard">Admin</a>
   </nav>
+  <div class="header-actions">
+    <a class="login-link" href="#account" onclick="showLogin()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.6-3.5 2.8-5.3 6.5-5.3s5.9 1.8 6.5 5.3"/></svg><span>Login</span></a>
+    <a class="join-link" href="#account" onclick="showSignup()">Join Now <span aria-hidden="true">↗</span></a>
+  </div>
 </header>
 
 <main>
@@ -129,8 +201,10 @@ footer .logo{margin-bottom:8px}
     <h1>REAL PEOPLE.<br><span class="gold">REAL BUSINESSES.</span></h1>
     <h2>MEANINGFUL CONNECTIONS.</h2>
     <p>Build meaningful business relationships with buyers, sellers, suppliers, manufacturers, wholesalers and entrepreneurs.</p>
-    <a class="btn" href="#account">Join TrustMeet</a>
+    <a class="btn hero-cta" href="#account" onclick="showSignup()">Join TrustMeet <span aria-hidden="true">↗</span></a>
+    <div class="hero-proof"><span class="proof-dot"></span> A community built for meaningful business relationships</div>
   </div>
+  <div class="hero-orbit" aria-hidden="true"><div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div><div class="globe-core"><span class="globe-latitude"></span><span class="globe-longitude"></span><b>TM</b></div><i class="orbit-node node-one"></i><i class="orbit-node node-two"></i><i class="orbit-node node-three"></i></div>
 </div>
 
 <section id="about">
