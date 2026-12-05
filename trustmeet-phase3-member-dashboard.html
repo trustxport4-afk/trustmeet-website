@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrustMeet | Real Business Connections</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Fallback CDN: if jsDelivr fails, load Supabase JS from unpkg before the page code runs. */
+if (!window.supabase) {
+  document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
+}
+</script>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#08172e;--navy2:#102b4d;--gold:#d6b15c;--cream:#f6f3ec;--ink:#17243b}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f6f9;color:var(--ink)}
+header{position:sticky;top:0;z-index:20;background:rgba(8,23,46,.97);color:#fff;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;box-shadow:0 5px 25px #0002}
+.logo{font-size:27px;font-weight:900;letter-spacing:1px;color:#fff}
+.gold{color:var(--gold)}
+nav{display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font-size:14px}
+nav a:hover{color:var(--gold)}
+.hero{min-height:490px;padding:95px 8%;display:flex;align-items:center;color:#fff;background:linear-gradient(90deg,rgba(5,16,35,.96),rgba(5,16,35,.58)),url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1800&q=85') center/cover no-repeat}
+.hero-inner{max-width:760px}
+.eyebrow{color:var(--gold);font-weight:bold;letter-spacing:3px;text-transform:uppercase;font-size:12px}
+.hero h1{font-size:clamp(34px,5vw,60px);line-height:1.08;margin:16px 0}
+.hero h2{font-size:clamp(19px,3vw,27px);letter-spacing:2px;margin:0 0 18px}
+.hero p{max-width:620px;color:#e5e9ef;font-size:17px;line-height:1.8}
+button,.btn{display:inline-block;background:linear-gradient(135deg,#f0d58e,#c69b42);color:var(--navy);border:0;padding:14px 22px;border-radius:7px;font-weight:800;cursor:pointer;text-decoration:none;box-shadow:0 8px 20px #c69b4233;margin:5px 5px 5px 0}
+button:hover,.btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+button:disabled{opacity:.6;cursor:not-allowed}
+section{padding:65px 7%}
+.section-title{text-align:center;color:var(--navy);font-size:clamp(25px,3vw,34px);margin:0 0 30px}
+.intro{max-width:900px;margin:auto;text-align:center;font-size:17px;line-height:1.8;color:#526075}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.card{background:#fff;padding:26px;border:1px solid #e9e2d2;border-radius:16px;box-shadow:0 10px 30px #08172e12;transition:.25s}
+.card:hover{transform:translateY(-5px);box-shadow:0 18px 38px #08172e20}
+.card h3{color:#a77d28;margin-top:0}
+.card p{color:#596579;line-height:1.7;overflow-wrap:anywhere}
+.community{background:var(--cream)}
+.feature-band{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;text-align:center;padding:48px 7%}
+.feature-band h2{font-size:30px;margin:0 0 12px}
+.feature-band p{color:#e1e6ee;line-height:1.7}
+.container{max-width:680px;margin:25px auto;background:#fff;padding:28px;border-radius:16px;box-shadow:0 12px 35px #08172e16;border:1px solid #ece7dc}
+label{display:block;font-weight:bold;margin-top:14px;font-size:14px;color:#263750}
+input,select,textarea{width:100%;padding:14px;margin:7px 0 10px;border:1px solid #ccd3df;border-radius:8px;font:15px Arial;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.hidden{display:none!important}
+.notice{padding:14px;background:#fff7e5;border-left:4px solid var(--gold);border-radius:7px;margin:14px 0;color:#594a2b;font-size:14px;line-height:1.6}
+.profile-line{padding:12px 0;border-bottom:1px solid #edf0f4;overflow-wrap:anywhere}
+.directory-filters{max-width:1100px;margin:26px auto 30px;padding:22px;background:#fff;border:1px solid #e9e2d2;border-radius:14px;box-shadow:0 10px 30px #08172e10}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.filter-grid input,.filter-grid select{margin:0}
+.filter-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.filter-actions button{margin:0}
+#directoryCount{font-size:13px;color:#647086;margin:12px 0 0}
+.profile-line b{color:var(--navy)}
+.detail-overlay{position:fixed;inset:0;z-index:50;background:rgba(3,12,27,.78);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.detail-panel{width:min(100%,720px);max-height:90vh;overflow-y:auto;background:#fff;border:1px solid #e7d7ae;border-radius:18px;padding:26px;box-shadow:0 25px 70px #0005}
+.detail-panel h2{color:var(--navy);margin:4px 0 18px;font-size:clamp(24px,4vw,34px)}
+.inquiry-box{margin-top:24px;padding:20px;background:#f7f8fb;border:1px solid #e5e9f0;border-radius:12px}
+.inquiry-box h3,.inbox-title{color:var(--navy);margin:0 0 10px}
+.inquiry-note{font-size:13px;color:#647086;line-height:1.6}
+.inquiry-item{background:#fff;border:1px solid #e5e9f0;border-radius:12px;padding:18px;margin:12px 0;overflow-wrap:anywhere}
+.inquiry-item h4{margin:0 0 8px;color:var(--navy)}
+.inquiry-item p{white-space:pre-wrap;line-height:1.6;margin:8px 0;color:#4e5b70}
+.inquiry-meta{font-size:12px;color:#738096}
+.inquiry-item select{max-width:220px}
+.inquiry-reply{margin-top:14px;padding-top:12px;border-top:1px solid #edf0f4}
+.inquiry-reply-text{background:#f7f8fb;border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#263750}
+.detail-panel .detail-label{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#987128;font-weight:800;margin:18px 0 5px}
+.detail-panel .detail-value{color:#344158;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.detail-top .close-detail{background:var(--navy);color:#fff;padding:10px 15px;margin:0}
+.view-details{background:var(--navy);color:#fff;box-shadow:none;margin-top:10px}
+.secondary{background:var(--navy);color:#fff;margin-top:10px}
+footer{background:var(--navy);color:#fff;text-align:center;padding:35px 20px;line-height:1.8}
+footer .logo{margin-bottom:8px}
+.small{font-size:13px;color:#aeb9c9}
+#authMessage,#profileMessage{line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:650px){
+ header{justify-content:center;text-align:center;padding:14px}
+ nav{justify-content:center;gap:12px}
+ .hero{min-height:430px;padding:65px 22px}
+ section{padding:45px 18px}
+ .container{margin:18px 0;padding:21px}
+ .cards{grid-template-columns:1fr}
+}
+
+.catalogue-section{background:#f6f3ec}
+.catalogue-tools{max-width:1100px;margin:24px auto;padding:20px;background:#fff;border:1px solid #e9e2d2;border-radius:14px}
+.catalogue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.catalogue-grid input,.catalogue-grid select{margin:0}
+.catalogue-card{background:#fff;border:1px solid #e9e2d2;border-radius:14px;padding:20px;box-shadow:0 8px 24px #08172e10;overflow-wrap:anywhere}
+.catalogue-card h3{color:#a77d28;margin:0 0 8px}
+.catalogue-card p{color:#596579;line-height:1.6;white-space:pre-wrap}
+.catalogue-price{font-weight:800;color:var(--navy);font-size:18px}
+.catalogue-meta{font-size:12px;color:#738096}
+.catalogue-form{max-width:760px;margin:24px auto;background:#fff;padding:22px;border:1px solid #e9e2d2;border-radius:14px}
+.catalogue-form h3{color:var(--navy);margin-top:0}
+.catalogue-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.catalogue-actions button{margin:4px 4px 4px 0}
+.catalogue-status{font-size:13px;line-height:1.6;color:#526075}
+
+
+.verification-card{background:#fff;border:1px solid #e4e8ef;border-radius:12px;padding:18px;margin:14px 0;overflow-wrap:anywhere}
+.verification-card h3{color:var(--navy);margin:0 0 10px}
+.verification-meta{font-size:13px;color:#647086;line-height:1.7}
+.verification-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.verification-actions button{margin:0}
+.status-chip{display:inline-block;padding:5px 10px;border-radius:20px;background:#f2e7c9;color:#634b17;font-size:12px;font-weight:800}.verification-note{white-space:pre-wrap;background:#f7f8fb;border-radius:8px;padding:10px;margin-top:10px;color:#344158}.verification-card textarea{max-width:100%}
+
+
+/* TrustMeet premium visual layer: presentation only; existing app logic is unchanged. */
+:root{--navy:#06152b;--navy2:#102b4d;--gold:#d9b45f;--gold-light:#f5dfa0;--cream:#f7f4ed}
+body{background:#f7f8fb}
+.site-header{min-height:88px;padding:12px clamp(18px,4vw,64px);gap:22px;flex-wrap:nowrap}
+.brand-lockup{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;flex-shrink:0}
+.brand-mark{width:48px;height:48px;border:1px solid rgba(231,196,111,.9);border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 32% 25%,#24466d,#07162c 68%);box-shadow:inset 0 0 14px #e5bd6540,0 5px 18px #0008}
+.brand-mark:before,.brand-mark:after{content:"";position:absolute;inset:5px;border:1px solid #d9b45f80;border-radius:50%;transform:rotate(-28deg) scaleX(.55)}
+.brand-mark:after{transform:rotate(28deg) scaleX(.55)}
+.brand-mark span{font-size:14px;font-weight:900;letter-spacing:-1px;color:var(--gold-light);z-index:1;text-shadow:0 2px 8px #000}
+.brand-copy{display:flex;flex-direction:column;gap:2px}
+.brand-copy .logo{font-size:22px;line-height:1;letter-spacing:1.4px}
+.brand-copy small{font-size:8px;letter-spacing:1.65px;color:#c5cfdd}
+.main-nav{align-items:center;justify-content:center;gap:clamp(10px,1.7vw,25px);flex:1}
+.main-nav a{font-size:12px;font-weight:700;white-space:nowrap;color:#e8edf5;transition:color .2s}
+.main-nav a:hover{color:var(--gold-light)}
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.login-link,.join-link{height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 15px;border-radius:8px;text-decoration:none;font-size:13px;font-weight:800;transition:.25s}
+.login-link{color:#fff;border:1px solid #ffffff45;background:#ffffff08}
+.login-link:hover{border-color:var(--gold);background:#ffffff12}
+.login-link svg{width:17px;height:17px;fill:none;stroke:var(--gold-light);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.join-link{color:#14233a;background:linear-gradient(135deg,#f7e4ad,#c99d48);box-shadow:0 5px 0 #87652b,0 10px 24px #0004}
+.join-link:hover{transform:translateY(-2px);box-shadow:0 7px 0 #87652b,0 14px 28px #0005}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:570px;padding:90px clamp(24px,8vw,120px);background:radial-gradient(ellipse at 76% 48%,#1c4166 0,#0b2341 35%,#06152b 72%);display:flex;align-items:center}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#06152b 0%,#06152bf2 42%,#06152b50 100%),url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1800&q=85') center/cover;opacity:.42}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,transparent 35%,#d9b45f0b 65%,transparent)}
+.hero-inner{position:relative;z-index:3;max-width:690px}
+.hero h1{text-shadow:0 8px 30px #0008;letter-spacing:-1.5px}
+.hero h2{color:#f4e2b4}
+.hero p{color:#d5deea}
+.hero-cta{border-radius:9px;padding:16px 25px;box-shadow:0 5px 0 #8b682d,0 15px 30px #0005}
+.hero-cta:hover{transform:translateY(-3px)}
+.hero-proof{margin-top:26px;color:#c8d2df;font-size:12px;letter-spacing:.3px}
+.proof-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#dfbd70;margin-right:8px;box-shadow:0 0 12px #dfbd70}
+.hero-orbit{position:absolute;right:7%;top:50%;width:min(38vw,430px);aspect-ratio:1;transform:translateY(-50%);z-index:1;filter:drop-shadow(0 25px 45px #0008);animation:floatGlobe 7s ease-in-out infinite}
+.globe-core{position:absolute;inset:19%;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 30% 24%,#47739a 0,#173b60 28%,#071a32 68%);border:1px solid #e5c477a8;box-shadow:inset -22px -18px 45px #0009,inset 8px 8px 28px #8bb4d34a,0 0 45px #d9b45f35}
+.globe-core:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 24px,#d8bb7940 25px 26px),repeating-linear-gradient(90deg,transparent 0 32px,#d8bb7930 33px 34px);border-radius:50%;mask-image:radial-gradient(ellipse,black 45%,transparent 72%)}
+.globe-core b{font-size:clamp(32px,5vw,62px);letter-spacing:-5px;color:#f3d88f;text-shadow:0 3px 15px #000;z-index:2}
+.globe-latitude,.globe-longitude{position:absolute;border:1px solid #e9cf8a65;border-radius:50%;inset:12% 0}
+.globe-longitude{inset:0 27%;border-width:1px}
+.orbit-ring{position:absolute;inset:7%;border:1px solid #d9b45f75;border-radius:50%;transform:rotate(-25deg) scaleY(.42)}
+.ring-two{inset:0;border-color:#8eb1d35c;transform:rotate(55deg) scaleY(.58)}
+.orbit-node{position:absolute;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,#fff0b9,#c18c32);box-shadow:0 0 20px #e7c779}
+.node-one{top:15%;left:26%}.node-two{right:8%;top:49%}.node-three{bottom:14%;left:29%}
+@keyframes floatGlobe{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 12px))}}
+.card,.catalogue-card,.directory-filters,.catalogue-tools,.catalogue-form,.container{box-shadow:0 14px 35px #071a3212;border-color:#e7e0d2}
+.card{border-radius:18px;transform-style:preserve-3d}
+.card:hover{transform:translateY(-7px) perspective(900px) rotateX(1deg);box-shadow:0 22px 45px #071a3222}
+button,.btn{transition:transform .22s,box-shadow .22s,filter .22s}
+section{scroll-margin-top:95px}
+@media(max-width:1050px){.site-header{flex-wrap:wrap;justify-content:space-between}.main-nav{order:3;flex-basis:100%;padding:8px 0 2px}.hero-orbit{right:2%;width:35vw;opacity:.8}.hero-inner{max-width:62%}}
+@media(max-width:650px){
+ .site-header{padding:12px 14px;gap:10px;justify-content:space-between}
+ .brand-mark{width:40px;height:40px}.brand-copy .logo{font-size:19px}.brand-copy small{font-size:7px;letter-spacing:1px}
+ .header-actions{gap:6px}.login-link,.join-link{height:37px;padding:0 10px;font-size:12px}
+ .main-nav{order:3;flex-basis:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding:8px 2px 5px;scrollbar-width:none}
+ .main-nav::-webkit-scrollbar{display:none}.main-nav a{font-size:11px}
+ .hero{min-height:540px;padding:65px 22px 210px}
+ .hero:before{background:linear-gradient(90deg,#06152bf5,#06152bbd),url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=80') center/cover}
+ .hero-inner{max-width:100%}.hero h1{font-size:clamp(35px,10vw,48px)}
+ .hero-orbit{width:190px;right:calc(50% - 95px);top:auto;bottom:-88px;transform:none;opacity:.82}
+ @keyframes floatGlobe{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* Phase 2 homepage sections: lightweight CSS only, no new libraries or app logic. */
+.phase2-section{position:relative;overflow:hidden}
+.phase2-kicker{display:inline-block;color:#9a742b;font-size:11px;font-weight:900;letter-spacing:2.2px;text-transform:uppercase;margin-bottom:12px}
+.phase2-heading{text-align:center;color:var(--navy);font-size:clamp(27px,3.5vw,38px);margin:0 0 12px;letter-spacing:-.7px}
+.phase2-subtitle{max-width:760px;margin:0 auto 34px;text-align:center;color:#5e6a7d;line-height:1.8}
+.steps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1120px;margin:0 auto}
+.step-card{position:relative;background:linear-gradient(145deg,#fff,#f8f6f0);border:1px solid #e8dfca;border-radius:18px;padding:28px 24px;box-shadow:0 14px 34px #071a3210;transition:transform .25s,box-shadow .25s}
+.step-card:hover{transform:translateY(-6px);box-shadow:0 22px 42px #071a321c}
+.step-number{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#f5dfa0,#c99d48);color:#10233d;font-weight:900;font-size:17px;box-shadow:0 5px 0 #94702f;margin-bottom:20px}
+.step-card h3{margin:0 0 10px;color:var(--navy);font-size:19px}
+.step-card p{margin:0;color:#5c687b;line-height:1.75;font-size:14px}
+.trust-panel{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding:clamp(25px,5vw,48px);border-radius:24px;background:radial-gradient(circle at 85% 15%,#24486c 0,#102b4d 38%,#06152b 78%);color:#fff;box-shadow:0 22px 55px #06152b26}
+.trust-panel h2{font-size:clamp(26px,3.5vw,38px);line-height:1.15;margin:0 0 16px;color:#fff}
+.trust-panel p{color:#d6dfeb;line-height:1.8;margin:0 0 14px}
+.trust-points{display:grid;gap:12px}
+.trust-point{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #ffffff24;border-radius:13px;background:#ffffff0a;color:#eaf0f7;font-size:14px;line-height:1.6}
+.trust-check{flex:0 0 25px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#d9b45f;color:#10233d;font-weight:900}
+.phase2-cta{padding:44px 20px;text-align:center;background:linear-gradient(110deg,#f7f3e9,#fff 50%,#f1e8d3)}
+.phase2-cta h2{color:var(--navy);font-size:clamp(25px,3vw,34px);margin:0 0 10px}
+.phase2-cta p{color:#5c687b;line-height:1.7;margin:0 auto 18px;max-width:650px}
+.footer-inner{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:30px;text-align:left}
+.footer-brand p{max-width:390px;color:#c5cfdd;font-size:13px;line-height:1.8}
+.footer-col h3{color:var(--gold-light);font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:4px 0 14px}
+.footer-col a{display:block;width:fit-content;color:#e6ebf2;text-decoration:none;font-size:13px;margin:10px 0}
+.footer-col a:hover{color:var(--gold-light)}
+.footer-bottom{border-top:1px solid #ffffff20;margin-top:28px;padding-top:18px;text-align:center}
+@media(max-width:760px){
+ .steps-grid{grid-template-columns:1fr}
+ .trust-panel{grid-template-columns:1fr;gap:20px}
+ .footer-inner{grid-template-columns:1fr 1fr;gap:22px}
+ .footer-brand{grid-column:1/-1}
+}
+@media(max-width:460px){.footer-inner{grid-template-columns:1fr}.footer-brand{grid-column:auto}}
+
+
+/* Phase 3: member dashboard presentation layer */
+#memberPanel{
+  max-width:1080px;
+  padding:clamp(20px,4vw,38px);
+  margin:34px auto;
+  border:1px solid #e5dcc8;
+  border-radius:22px;
+  background:linear-gradient(160deg,#fff 0%,#fbfaf7 100%);
+  box-shadow:0 22px 60px #06152b18;
+}
+.dashboard-heading{
+  padding:26px clamp(18px,4vw,34px);
+  margin:-4px 0 22px;
+  border-radius:17px;
+  color:#fff;
+  background:radial-gradient(circle at 90% 10%,#294d72 0,#102b4d 38%,#06152b 80%);
+  box-shadow:0 14px 32px #06152b24;
+}
+.dashboard-heading .dashboard-kicker{
+  color:#f0d58e;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+.dashboard-heading h2{
+  color:#fff;
+  margin:9px 0 7px;
+  text-align:left;
+  font-size:clamp(25px,4vw,34px);
+}
+.dashboard-heading p{
+  color:#d7e0eb;
+  margin:0;
+  line-height:1.65;
+  font-size:14px;
+}
+.dashboard-shortcuts{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:0 0 26px;
+  padding:12px;
+  border:1px solid #e9e1d1;
+  border-radius:13px;
+  background:#f8f6f0;
+}
+.dashboard-shortcuts a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:10px 13px;
+  border:1px solid #e4d8bd;
+  border-radius:8px;
+  color:#142b48;
+  background:#fff;
+  text-decoration:none;
+  font-size:12px;
+  font-weight:800;
+}
+.dashboard-shortcuts a:hover{
+  border-color:#c69b42;
+  background:#fffaf0;
+}
+.dashboard-block{
+  margin:22px 0;
+  padding:clamp(18px,3vw,28px);
+  border:1px solid #e8e1d4;
+  border-radius:17px;
+  background:#fff;
+  box-shadow:0 10px 28px #071a320a;
+}
+.dashboard-block h3{
+  color:#102b4d;
+  margin-top:0;
+}
+.dashboard-block .profile-line{
+  padding:13px 12px;
+  margin:0;
+  border-bottom:1px solid #edf0f4;
+  line-height:1.65;
+}
+.dashboard-block .profile-line:last-child{border-bottom:0}
+.dashboard-block .profile-line b{display:inline-block;min-width:155px}
+#memberPanel input,#memberPanel select,#memberPanel textarea{
+  border-color:#d7dce5;
+  border-radius:9px;
+}
+#memberPanel input:focus,#memberPanel select:focus,#memberPanel textarea:focus{
+  outline:2px solid #d9b45f66;
+  border-color:#b68a37;
+}
+#memberPanel .inquiry-box{
+  padding:clamp(17px,3vw,26px);
+  border-color:#e6dece;
+  border-radius:17px;
+  background:linear-gradient(145deg,#fff,#faf9f5);
+  box-shadow:0 10px 28px #071a320a;
+}
+#memberPanel .inquiry-box h3{font-size:21px}
+#memberPanel button{border-radius:9px}
+#memberPanel .small{line-height:1.7}
+#memberPanel #profileMessage{
+  padding:10px 0;
+  font-weight:700;
+}
+@media(max-width:650px){
+  #memberPanel{margin:18px 12px;padding:16px;border-radius:17px}
+  .dashboard-heading{padding:22px 18px}
+  .dashboard-shortcuts{display:grid;grid-template-columns:1fr 1fr}
+  .dashboard-shortcuts a{text-align:center;padding:11px 7px}
+  .dashboard-block .profile-line b{display:block;min-width:0;margin-bottom:3px}
+  #memberPanel button{max-width:100%;white-space:normal}
+}
+
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand-lockup" href="#home" aria-label="TrustMeet home">
+    <span class="brand-mark" aria-hidden="true"><span>TM</span></span>
+    <span class="brand-copy"><span class="logo">TRUST<span class="gold">MEET</span></span><small>GLOBAL BUSINESS CONNECTIONS</small></span>
+  </a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="#home">Home</a><a href="#about">About</a><a href="#community">Community</a><a href="#directory">Business Directory</a><a href="#catalogue">Products &amp; Services</a><a id="adminNavLink" class="hidden" href="#adminDashboard">Admin</a>
+  </nav>
+  <div class="header-actions">
+    <a class="login-link" href="#account" onclick="showLogin()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 20c.6-3.5 2.8-5.3 6.5-5.3s5.9 1.8 6.5 5.3"/></svg><span>Login</span></a>
+    <a class="join-link" href="#account" onclick="showSignup()">Join Now <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main>
+<div class="hero" id="home">
+  <div class="hero-inner">
+    <div class="eyebrow">A trusted business networking community</div>
+    <h1>REAL PEOPLE.<br><span class="gold">REAL BUSINESSES.</span></h1>
+    <h2>MEANINGFUL CONNECTIONS.</h2>
+    <p>Build meaningful business relationships with buyers, sellers, suppliers, manufacturers, wholesalers and entrepreneurs.</p>
+    <a class="btn hero-cta" href="#account" onclick="showSignup()">Join TrustMeet <span aria-hidden="true">↗</span></a>
+    <div class="hero-proof"><span class="proof-dot"></span> A community built for meaningful business relationships</div>
+  </div>
+  <div class="hero-orbit" aria-hidden="true"><div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div><div class="globe-core"><span class="globe-latitude"></span><span class="globe-longitude"></span><b>TM</b></div><i class="orbit-node node-one"></i><i class="orbit-node node-two"></i><i class="orbit-node node-three"></i></div>
+</div>
+
+<section id="about">
+  <h2 class="section-title">Business Connections That Matter</h2>
+  <p class="intro">TrustMeet is a business networking community designed to help people and businesses discover meaningful professional connections. Our goal is to make business networking simpler, more accessible and more useful.</p>
+</section>
+
+<div class="feature-band">
+  <h2>One Community. Many Opportunities.</h2>
+  <p>Meet the people behind businesses, explore partnerships and grow your professional network.</p>
+</div>
+
+
+<section class="phase2-section" id="how-it-works">
+  <span class="phase2-kicker" style="display:block;text-align:center">A simple way to connect</span>
+  <h2 class="phase2-heading">How TrustMeet Works</h2>
+  <p class="phase2-subtitle">Create your business presence, discover relevant members and start meaningful conversations — all in one business networking community.</p>
+  <div class="steps-grid">
+    <article class="step-card"><div class="step-number">01</div><h3>Create Your Profile</h3><p>Join TrustMeet and introduce yourself, your business and the products or services you offer.</p></article>
+    <article class="step-card"><div class="step-number">02</div><h3>Discover Opportunities</h3><p>Explore public business profiles and member-shared products or services using the directory and catalogue.</p></article>
+    <article class="step-card"><div class="step-number">03</div><h3>Start a Conversation</h3><p>Send a business inquiry through TrustMeet and manage your sent and received inquiries from your account.</p></article>
+  </div>
+</section>
+
+<section class="community" id="community">
+  <h2 class="section-title">Our Business Community</h2>
+  <div class="cards">
+    <div class="card"><h3>Buyers</h3><p>Connect with businesses and explore sourcing opportunities.</p></div>
+    <div class="card"><h3>Sellers</h3><p>Introduce your business and products to potential buyers.</p></div>
+    <div class="card"><h3>Suppliers</h3><p>Build connections with businesses looking for suppliers.</p></div>
+    <div class="card"><h3>Manufacturers</h3><p>Present your manufacturing business and capabilities.</p></div>
+    <div class="card"><h3>Wholesalers</h3><p>Connect with buyers and business partners.</p></div>
+    <div class="card"><h3>Entrepreneurs</h3><p>Grow your professional business network.</p></div>
+  </div>
+</section>
+
+
+<section class="phase2-section" id="trust-and-transparency" style="padding-top:24px;padding-bottom:70px">
+  <div class="trust-panel">
+    <div>
+      <span class="phase2-kicker" style="color:#f0d58e">Trust through transparency</span>
+      <h2>Business visibility stays in your control.</h2>
+      <p>TrustMeet is designed to help members present their businesses while keeping personal account information private. You decide whether your business listing is public or hidden.</p>
+      <p>Business verification is optional. A verified status is shown only after TrustMeet review; submitting a request does not itself mean a business is verified.</p>
+      <a class="btn" href="#account">Join the Community ↗</a>
+    </div>
+    <div class="trust-points">
+      <div class="trust-point"><span class="trust-check">✓</span><span><b>Member-controlled directory</b><br>Choose when your business profile appears publicly.</span></div>
+      <div class="trust-point"><span class="trust-check">✓</span><span><b>Private member account</b><br>Personal account details are not part of the public business listing.</span></div>
+      <div class="trust-point"><span class="trust-check">✓</span><span><b>Optional business review</b><br>Verification requests can be submitted and tracked in your account.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="directory">
+  <h2 class="section-title">Business Directory</h2>
+  <p class="intro">Discover businesses that have chosen to be visible on TrustMeet.</p>
+  <div class="directory-filters" aria-label="Search and filter businesses">
+    <div class="filter-grid">
+      <input id="filterName" type="search" maxlength="150" placeholder="Search business name" aria-label="Search business name">
+      <input id="filterCity" type="search" maxlength="100" placeholder="Filter by city" aria-label="Filter by city">
+      <input id="filterCategory" type="search" maxlength="100" placeholder="Filter by category" aria-label="Filter by business category">
+      <select id="filterMemberType" aria-label="Filter by member type">
+        <option value="">All member types</option><option value="buyer">Buyer</option><option value="seller">Seller</option><option value="supplier">Supplier</option><option value="manufacturer">Manufacturer</option><option value="wholesaler">Wholesaler</option><option value="entrepreneur">Entrepreneur</option>
+      </select>
+    </div>
+    <div class="filter-actions"><button type="button" class="secondary" onclick="clearDirectoryFilters()">Clear Filters</button><span id="directoryCount" aria-live="polite"></span></div>
+  </div>
+  <div id="directoryMessage" class="notice">Loading public business listings...</div>
+  <div id="directoryCards" class="cards"></div>
+</section>
+
+<div id="businessDetailModal" class="detail-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detailBusinessName" onclick="closeBusinessDetails(event)">
+  <div class="detail-panel" onclick="event.stopPropagation()">
+    <div class="detail-top"><span class="eyebrow">Public business profile</span><button type="button" class="close-detail" onclick="closeBusinessDetails()" aria-label="Close business details">Close</button></div>
+    <h2 id="detailBusinessName"></h2>
+    <div class="detail-label">Member Type</div><p class="detail-value" id="detailMemberType"></p>
+        <div class="detail-label">City</div><p class="detail-value" id="detailCity"></p>
+    <div class="detail-label">Business Category</div><p class="detail-value" id="detailCategory"></p>
+    <div class="detail-label">Business Description</div><p class="detail-value" id="detailDescription"></p>
+    <div class="detail-label">Products &amp; Services</div><p class="detail-value" id="detailProducts"></p>
+    <div class="inquiry-box">
+      <h3>Send Business Inquiry</h3>
+      <p class="inquiry-note">Apna message TrustMeet ke through bhejein. Aapka personal email ya phone public nahi dikhaya jayega.</p>
+      <div id="inquiryLoginNote" class="notice hidden">Inquiry bhejne ke liye pehle login karein.</div>
+      <div id="inquiryForm">
+        <label for="inquirySenderName">Your Name</label><input id="inquirySenderName" type="text" maxlength="100" placeholder="Your name">
+        <label for="inquirySubject">Subject</label><input id="inquirySubject" type="text" maxlength="150" placeholder="What is your inquiry about?">
+        <label for="inquiryMessage">Message</label><textarea id="inquiryMessage" maxlength="3000" minlength="10" placeholder="Write your business inquiry (minimum 10 characters)"></textarea>
+        <button id="sendInquiryButton" type="button" onclick="sendBusinessInquiry()">Send Inquiry</button>
+      </div>
+      <p id="inquiryFeedback" role="status"></p>
+    </div>
+    <p class="small" style="margin-top:22px">TrustMeet par sirf business ki public information dikhayi ja rahi hai. Personal account details aur email share nahi kiye jaate.</p>
+  </div>
+</div>
+
+
+<section id="catalogue" class="catalogue-section">
+  <h2 class="section-title">Products &amp; Services Catalogue</h2>
+  <p class="intro">Explore products and services shared by TrustMeet members. Members control which listings are public.</p>
+  <div class="catalogue-tools" aria-label="Search catalogue">
+    <div class="catalogue-grid">
+      <input id="catalogueSearch" type="search" maxlength="150" placeholder="Search product or service" aria-label="Search product or service">
+      <input id="catalogueCategoryFilter" type="search" maxlength="100" placeholder="Filter by category" aria-label="Filter by category">
+      <input id="catalogueCityFilter" type="search" maxlength="100" placeholder="Filter by city" aria-label="Filter by city">
+      <select id="catalogueTypeFilter" aria-label="Filter by listing type">
+        <option value="">All listings</option><option value="product">Products</option><option value="service">Services</option>
+      </select>
+    </div>
+    <p id="catalogueCount" class="catalogue-status" aria-live="polite"></p>
+  </div>
+  <div id="catalogueMessage" class="notice">Loading public products and services...</div>
+  <div id="catalogueCards" class="cards"></div>
+
+  <div class="catalogue-form" id="catalogueMemberTools">
+    <h3>Member Catalogue Manager</h3>
+    <p class="inquiry-note">Login karke apni product ya service listing add karein. Listing pehle Private rahegi; public karna aapke control mein hai.</p>
+    <div id="catalogueLoginNotice" class="notice">Catalogue manage karne ke liye member account se login karein.</div>
+    <div id="catalogueEditor" class="hidden">
+      <h3 id="catalogueFormTitle">Add a Product or Service</h3>
+      <label for="listingType">Listing Type</label>
+      <select id="listingType"><option value="product">Product</option><option value="service">Service</option></select>
+      <label for="listingTitle">Product / Service Name</label>
+      <input id="listingTitle" type="text" maxlength="150" placeholder="e.g. Cotton Fabric / Logistics Service">
+      <label for="listingCategory">Category</label>
+      <input id="listingCategory" type="text" maxlength="100" placeholder="e.g. Textiles, Electronics, Consulting">
+      <label for="listingDescription">Description</label>
+      <textarea id="listingDescription" maxlength="1500" placeholder="Describe your product or service"></textarea>
+      <div class="catalogue-grid">
+        <div><label for="listingPrice">Price (optional)</label><input id="listingPrice" type="number" min="0" max="9999999999" step="0.01" placeholder="e.g. 250"></div>
+<div>
+  <label for="listingCurrency">Currency</label>
+  <select id="listingCurrency">
+    <option value="INR">INR – Indian Rupee</option>
+    <option value="USD">USD – US Dollar</option>
+    <option value="EUR">EUR – Euro</option>
+    <option value="GBP">GBP – British Pound</option>
+    <option value="AED">AED – UAE Dirham</option>
+    <option value="SAR">SAR – Saudi Riyal</option>
+    <option value="SGD">SGD – Singapore Dollar</option>
+  </select>
+</div>
+        <div><label for="listingUnit">Unit (optional)</label><input id="listingUnit" type="text" maxlength="50" placeholder="e.g. per piece, per kg"></div>
+        <div><label for="listingCity">City (optional)</label><input id="listingCity" type="text" maxlength="100" placeholder="Your city"></div>
+      </div>
+      <div class="catalogue-actions">
+        <button id="saveListingButton" type="button" onclick="saveCatalogueListing()">Save Listing</button>
+        <button id="cancelListingEdit" type="button" class="secondary hidden" onclick="resetCatalogueForm()">Cancel Edit</button>
+      </div>
+      <p id="catalogueFormMessage" class="catalogue-status" role="status"></p>
+      <h3>My Listings</h3>
+      <div id="myCatalogueListings" aria-live="polite">Loading your listings...</div>
+    </div>
+  </div>
+</section>
+
+
+<section id="adminDashboard" class="hidden" style="background:#eef1f6">
+  <h2 class="section-title">TrustMeet Super Admin Dashboard</h2>
+  <p class="intro">Private administration area. Only an authorized TrustMeet Super Admin account can access verification requests.</p>
+  <div class="container" style="max-width:1100px">
+    <div class="notice">Admin access active. Review submitted business details carefully before changing a verification status.</div>
+    <div class="filter-grid">
+      <select id="verificationStatusFilter" aria-label="Filter verification status">
+        <option value="">All statuses</option><option value="pending">Pending</option><option value="under_review">Under Review</option><option value="verified">Verified</option><option value="rejected">Rejected</option><option value="more_information_required">More Information Required</option>
+      </select>
+      <button type="button" class="secondary" onclick="loadVerificationRequests()">Refresh Requests</button>
+    </div>
+    <p id="adminDashboardMessage" role="status" class="catalogue-status">Loading verification requests...</p>
+    <div id="verificationRequestList" aria-live="polite"></div>
+  </div>
+</section>
+
+
+<div class="phase2-cta">
+  <h2>Your Next Business Connection Starts Here.</h2>
+  <p>Build your profile, explore the community and connect with people behind real businesses.</p>
+  <a class="btn hero-cta" href="#account" onclick="showSignup()">Join TrustMeet ↗</a>
+  <a class="btn secondary" href="#directory">Explore Businesses</a>
+</div>
+
+<section id="account">
+  <div class="container" id="authBox">
+    <h2 class="section-title">Join TrustMeet</h2>
+    <div class="notice">Create your account or log in to manage your business profile.</div>
+    <div id="signupForm">
+      <h3>Create Account</h3>
+      <label>Full Name</label><input id="fullName" type="text" maxlength="100" placeholder="Your full name">
+      <label>Business Name</label><input id="businessName" type="text" maxlength="150" placeholder="Your business name">
+      <label>Member Type</label>
+      <select id="memberType">
+        <option value="">Select member type</option><option value="buyer">Buyer</option><option value="seller">Seller</option><option value="supplier">Supplier</option><option value="manufacturer">Manufacturer</option><option value="wholesaler">Wholesaler</option><option value="entrepreneur">Entrepreneur</option>
+      </select>
+      <label>City</label><input id="city" type="text" maxlength="100" placeholder="Your city">
+      <label>Email</label><input id="signupEmail" type="email" placeholder="Your email">
+      <label>Password</label><input id="signupPassword" type="password" minlength="6" placeholder="At least 6 characters">
+      <button id="signupButton" type="button" onclick="signUp()">Create Account</button>
+      <p>Already registered? <a href="javascript:void(0)" onclick="showLogin()">Login here</a></p>
+    </div>
+    <div id="loginForm" class="hidden">
+      <h3>Member Login</h3>
+      <label>Email</label><input id="loginEmail" type="email" placeholder="Your email">
+      <label>Password</label><input id="loginPassword" type="password" placeholder="Your password">
+      <button type="button" onclick="logIn()">Login</button>
+      <p><a href="javascript:void(0)" onclick="showForgotPassword()">Forgot Password?</a></p>
+      <p>New to TrustMeet? <a href="javascript:void(0)" onclick="showSignup()">Create account</a></p>
+    </div>
+    <div id="forgotPasswordForm" class="hidden">
+      <h3>Reset Your Password</h3>
+      <p class="inquiry-note">Apne registered email par password reset link mangwayein.</p>
+      <label for="forgotPasswordEmail">Registered Email</label>
+      <input id="forgotPasswordEmail" type="email" autocomplete="email" placeholder="Your registered email">
+      <button id="sendResetLinkButton" type="button" onclick="sendPasswordReset()">Send Reset Link</button>
+      <p><a href="javascript:void(0)" onclick="showLogin()">Back to Login</a></p>
+    </div>
+    <div id="recoveryPasswordForm" class="hidden">
+      <h3>Choose a New Password</h3>
+      <label for="newPassword">New Password</label>
+      <input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+      <label for="confirmNewPassword">Confirm New Password</label>
+      <input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Enter password again">
+      <button id="saveNewPasswordButton" type="button" onclick="saveNewPassword()">Update Password</button>
+      <p id="recoveryMessage" role="status"></p>
+    </div>
+    <p id="authMessage" role="status"></p>
+  </div>
+
+  <div class="container hidden" id="memberPanel">
+    <div class="dashboard-heading">
+      <span class="dashboard-kicker">Your TrustMeet workspace</span>
+      <h2>Member Dashboard</h2>
+      <p>Manage your business profile, visibility, verification requests and business conversations from one place.</p>
+    </div>
+    <nav class="dashboard-shortcuts" aria-label="Member dashboard shortcuts">
+      <a href="#dashboard-profile-summary">My Profile</a>
+      <a href="#dashboard-edit-profile">Edit Business</a>
+      <a href="#memberVerification">Verification</a>
+      <a href="#memberInbox">Inquiry Inbox</a>
+      <a href="#catalogueMemberTools">My Catalogue</a>
+    </nav>
+    <div class="dashboard-block" id="dashboard-profile-summary">
+    <h2 class="section-title">My Business Overview</h2>
+    <div class="notice">Welcome to your member dashboard.</div>
+    <div class="profile-line"><b>Name:</b> <span id="viewName"></span></div>
+    <div class="profile-line"><b>Business:</b> <span id="viewBusiness"></span></div>
+    <div class="profile-line"><b>Member Type:</b> <span id="viewType"></span></div>
+    <div class="profile-line"><b>City:</b> <span id="viewCity"></span></div>
+    <div class="profile-line"><b>Business Description:</b> <span id="viewDescription"></span></div>
+    <div class="profile-line"><b>Business Category:</b> <span id="viewCategory"></span></div>
+    <div class="profile-line"><b>Products & Services:</b> <span id="viewProducts"></span></div>
+    <div class="profile-line"><b>Business Location:</b> <span id="viewLocation"></span></div>
+    </div>
+    <div class="dashboard-block" id="dashboard-edit-profile">
+    <h3>Edit Business Profile</h3>
+    <label>Full Name</label><input id="editName" type="text" maxlength="100">
+    <label>Business Name</label><input id="editBusiness" type="text" maxlength="150">
+    <label>Member Type</label>
+    <select id="editType"><option value="buyer">Buyer</option><option value="seller">Seller</option><option value="supplier">Supplier</option><option value="manufacturer">Manufacturer</option><option value="wholesaler">Wholesaler</option><option value="entrepreneur">Entrepreneur</option></select>
+    <label>City</label><input id="editCity" type="text" maxlength="100">
+    <label>Business Description</label><textarea id="editDescription" maxlength="1000" placeholder="Describe your business"></textarea>
+    <label>Business Category</label><input id="editCategory" type="text" maxlength="100" placeholder="e.g. Textiles, Electronics, Food">
+        <label>Products & Services</label><textarea id="editProducts" maxlength="1000" placeholder="List your products and services"></textarea>
+    <label>Business Location</label><input id="editLocation" type="text" maxlength="200" placeholder="Business address or area">
+    <button type="button" onclick="saveProfile()">Save Profile</button>
+    <button type="button" onclick="publishBusiness()">Make My Business Public</button>
+    <button type="button" class="secondary" onclick="hideBusiness()">Hide My Business</button>
+    <p class="small">Your business is private in the directory until you choose to publish it. Public listings show business details only, not your email or personal account information.</p>
+    </div>
+
+    <div class="inquiry-box" id="memberVerification">
+      <h3 class="inbox-title">Business Verification (Optional)</h3>
+      <p class="inquiry-note">Verification request dena optional hai. Documents ya registration number na ho tab bhi aap Details Only option se request bhej sakte hain. Verified badge sirf TrustMeet review ke baad milega.</p>
+      <div id="verificationForm">
+        <label for="verificationBusinessName">Business Name</label>
+        <input id="verificationBusinessName" type="text" maxlength="150" placeholder="Your business name">
+        <label for="verificationBusinessType">Business Type</label>
+        <input id="verificationBusinessType" type="text" maxlength="100" placeholder="e.g. Manufacturer, Supplier, Consultant">
+        <label for="verificationCountry">Country</label>
+        <input id="verificationCountry" type="text" maxlength="100" placeholder="Country where business is registered">
+        <label for="verificationCity">City</label>
+        <input id="verificationCity" type="text" maxlength="100" placeholder="Business city">
+        <label for="verificationMethod">Registration / Verification Type</label>
+        <select id="verificationMethod">
+          <option value="DETAILS_ONLY">I do not want to provide documents</option>
+          <option value="GSTIN">GSTIN</option>
+          <option value="UDYAM">UDYAM</option>
+          <option value="SHOP_LICENSE">Shop License</option>
+          <option value="COMPANY_REGISTRATION">Company Registration</option>
+          <option value="TRADE_LICENSE">Trade License</option>
+          <option value="VAT">VAT</option>
+          <option value="BUSINESS_REGISTRATION">Business Registration</option>
+          <option value="OTHER">Other</option>
+        </select>
+        <label for="verificationReference">Registration Number (optional)</label>
+        <input id="verificationReference" type="text" maxlength="150" placeholder="Leave blank if you do not wish to share">
+        <button id="submitVerificationButton" type="button" onclick="submitVerificationRequest()">Submit Optional Verification Request</button>
+        <p id="memberVerificationMessage" class="catalogue-status" role="status"></p>
+      </div>
+      <h3 class="inbox-title" style="margin-top:22px">My Verification Status &amp; History</h3>
+      <p class="inquiry-note">Aap sirf apni requests aur unka latest review status dekh sakte hain.</p>
+      <button type="button" class="secondary" onclick="loadMyVerificationRequests()">Refresh Verification Status</button>
+      <div id="myVerificationRequests" aria-live="polite">Loading your verification status...</div>
+    </div>
+
+    <div class="inquiry-box" id="memberInbox">
+      <h3 class="inbox-title">Business Inquiry Inbox</h3>
+      <p class="inquiry-note">Yahan aapko received aur sent inquiries dikhengi. Sirf aap aur doosra participant inquiry padh sakte hain.</p>
+      <button type="button" class="secondary" onclick="loadInquiries()">Refresh Inbox</button>
+      <div id="inquiryInboxList" aria-live="polite">Loading inquiries...</div>
+    </div>
+    <button type="button" class="secondary" onclick="logOut()">Logout</button>
+    <p id="profileMessage" role="status"></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo">TRUST<span class="gold">MEET</span></div>
+      <p>REAL PEOPLE. REAL BUSINESSES. MEANINGFUL CONNECTIONS.<br>A business networking community for buyers, sellers, suppliers, manufacturers, wholesalers and entrepreneurs.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Explore</h3>
+      <a href="#about">About TrustMeet</a>
+      <a href="#community">Our Community</a>
+      <a href="#directory">Business Directory</a>
+      <a href="#catalogue">Products &amp; Services</a>
+    </div>
+    <div class="footer-col">
+      <h3>Get Connected</h3>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#trust-and-transparency">Trust &amp; Transparency</a>
+      <a href="#account" onclick="showLogin()">Member Login</a>
+      <a href="#account" onclick="showSignup()">Join TrustMeet</a>
+    </div>
+  </div>
+  <div class="footer-bottom"><p class="small">© 2026 TrustMeet. All rights reserved.</p></div>
+</footer>
+
+<script>
+// Browser-safe Supabase publishable key. Never use a service_role or secret key here.
+const SUPABASE_URL = "https://xwpfcteijaapvspymnii.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XSoYOWd138rWlrHm7iRVIw_naiYZF9D";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  console.log("TrustMeet Supabase:", window.supabase ? "Library Loaded" : "Library Missing");
+let currentUser = null;
+let activeBusiness = null;
+let isSuperAdmin = false;
+let verificationRequests = [];
+
+function $(id){return document.getElementById(id)}
+function message(id,text){$(id).textContent=text}
+function showSignup(){
+  $("signupForm").classList.remove("hidden");$("loginForm").classList.add("hidden");
+  $("forgotPasswordForm").classList.add("hidden");$("recoveryPasswordForm").classList.add("hidden");
+  message("authMessage","");
+}
+function showLogin(){
+  $("signupForm").classList.add("hidden");$("loginForm").classList.remove("hidden");
+  $("forgotPasswordForm").classList.add("hidden");$("recoveryPasswordForm").classList.add("hidden");
+  message("authMessage","");
+}
+function showForgotPassword(){
+  $("signupForm").classList.add("hidden");$("loginForm").classList.add("hidden");
+  $("forgotPasswordForm").classList.remove("hidden");$("recoveryPasswordForm").classList.add("hidden");
+  $("forgotPasswordEmail").value=$("loginEmail").value.trim();
+  message("authMessage","");
+}
+async function sendPasswordReset(){
+  const email=$("forgotPasswordEmail").value.trim();
+  if(!email)return message("authMessage","Please enter your registered email.");
+  const button=$("sendResetLinkButton");button.disabled=true;
+  message("authMessage","Sending password reset link...");
+  const redirectTo=window.location.origin+window.location.pathname;
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+  button.disabled=false;
+  if(error)return message("authMessage","Reset link error: "+error.message);
+  message("authMessage","If this email is registered, a password reset link will be sent. Please check your inbox and spam folder.");
+}
+async function saveNewPassword(){
+  const password=$("newPassword").value;
+  const confirmPassword=$("confirmNewPassword").value;
+  if(password.length<8){message("recoveryMessage","Password kam se kam 8 characters ka hona chahiye.");return}
+  if(password!==confirmPassword){message("recoveryMessage","Dono passwords match nahi karte.");return}
+  const button=$("saveNewPasswordButton");button.disabled=true;
+  message("recoveryMessage","Updating password...");
+  const {error}=await db.auth.updateUser({password});
+  button.disabled=false;
+  if(error){message("recoveryMessage","Password update error: "+error.message);return}
+  $("newPassword").value="";$("confirmNewPassword").value="";
+  message("recoveryMessage","Password successfully updated. Aap ab apne naye password se login kar sakte hain.");
+  await db.auth.signOut();
+  currentUser=null;
+  $("memberPanel").classList.add("hidden");$("authBox").classList.remove("hidden");
+  showLogin();
+  message("authMessage","Password updated successfully. Please login with your new password.");
+  history.replaceState(null,document.title,window.location.pathname+window.location.search);
+}
+function showRecoveryPasswordForm(){
+  $("authBox").classList.remove("hidden");$("memberPanel").classList.add("hidden");
+  $("signupForm").classList.add("hidden");$("loginForm").classList.add("hidden");
+  $("forgotPasswordForm").classList.add("hidden");$("recoveryPasswordForm").classList.remove("hidden");
+  message("authMessage","");
+}
+
+async function signUp(){
+  const name=$("fullName").value.trim(), business=$("businessName").value.trim(), type=$("memberType").value, city=$("city").value.trim(), email=$("signupEmail").value.trim(), password=$("signupPassword").value;
+  if(!name||!business||!type||!city||!email||!password)return message("authMessage","Please fill all registration fields.");
+  if(password.length<6)return message("authMessage","Password must be at least 6 characters.");
+  $("signupButton").disabled=true;message("authMessage","Creating your account...");
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,business_name:business,member_type:type,city}}});
+  $("signupButton").disabled=false;
+  if(error)return message("authMessage",error.message);
+  if(data.session){currentUser=data.user;await saveInitialProfile(data.user,name,business,type,city);await loadProfile(data.user);message("profileMessage","Account created successfully.");}
+  else message("authMessage","Account created. Please verify your email, then login.");
+}
+async function saveInitialProfile(user,name,business,type,city){
+  const {error}=await db.from("profiles").upsert({id:user.id,full_name:name,business_name:business,member_type:type,city});
+  if(error)console.error("Profile save error:",error.message);
+}
+async function logIn(){
+  const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+  if(!email||!password)return message("authMessage","Please enter email and password.");
+  message("authMessage","Logging in...");
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)return message("authMessage",error.message);
+  currentUser=data.user;await loadProfile(data.user);
+}
+async function loadProfile(user){
+    message("profileMessage","Loading profile...");
+  const {data,error}=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  if(error){message("profileMessage","Profile loading error: "+error.message);return}
+  const metadata=user.user_metadata||{};
+  const profile=data||{full_name:metadata.full_name||"",business_name:metadata.business_name||"",member_type:metadata.member_type||"",city:metadata.city||"",business_description:"",business_category:"",products_services:"",business_location:""};
+  if(!data){
+    const {error:saveError}=await db.from("profiles").upsert({id:user.id,...profile});
+    if(saveError){message("profileMessage","Profile setup error: "+saveError.message);return}
+  }
+  showMemberPanel(profile);
+}
+function showMemberPanel(profile){
+  $("authBox").classList.add("hidden");$("memberPanel").classList.remove("hidden");
+  $("viewName").textContent=profile.full_name||"-";$("viewBusiness").textContent=profile.business_name||"-";$("viewType").textContent=profile.member_type||"-";$("viewCity").textContent=profile.city||"-";
+  $("viewDescription").textContent=profile.business_description||"-";$("viewCategory").textContent=profile.business_category||"-";$("viewProducts").textContent=profile.products_services||"-";$("viewLocation").textContent=profile.business_location||"-";
+  $("editName").value=profile.full_name||"";$("editBusiness").value=profile.business_name||"";$("editType").value=profile.member_type||"";$("editCity").value=profile.city||"";
+  $("editDescription").value=profile.business_description||"";$("editCategory").value=profile.business_category||"";$("editProducts").value=profile.products_services||"";$("editLocation").value=profile.business_location||"";
+  $("verificationBusinessName").value=profile.business_name||"";
+  $("verificationBusinessType").value=profile.member_type||"";
+  $("verificationCity").value=profile.city||"";
+  loadMyVerificationRequests();
+  loadInquiries();
+  setCatalogueLoginState();
+  checkSuperAdminAccess();
+}
+
+async function checkSuperAdminAccess(){
+  const nav=$("adminNavLink"), panel=$("adminDashboard");
+  isSuperAdmin=false;
+  nav.classList.add("hidden");panel.classList.add("hidden");
+  if(!currentUser)return;
+  const {data,error}=await db.from("trustmeet_admins").select("role")
+    .eq("user_id",currentUser.id).maybeSingle();
+  if(error){console.warn("Admin access check:",error.message);return}
+  if(!data||data.role!=="super_admin")return;
+  isSuperAdmin=true;
+  nav.classList.remove("hidden");
+  panel.classList.remove("hidden");
+  await loadVerificationRequests();
+}
+function verificationStatusLabel(status){
+  const labels={
+    pending:"Pending",
+    under_review:"Under Review",
+    verified:"Verified",
+    rejected:"Rejected",
+    more_information_required:"More Information Required"
+  };
+  return labels[status]||status||"Pending";
+}
+function renderVerificationRequests(){
+  const box=$("verificationRequestList"),msg=$("adminDashboardMessage");
+  const filter=$("verificationStatusFilter").value;
+  const rows=verificationRequests.filter(row=>!filter||row.status===filter);
+  box.replaceChildren();
+  msg.textContent="Showing "+rows.length+" of "+verificationRequests.length+" verification request(s).";
+  if(rows.length===0){box.textContent="Is filter mein koi verification request nahi hai.";return}
+  rows.forEach(row=>{
+    const card=document.createElement("article");card.className="verification-card";
+    const title=document.createElement("h3");title.textContent=row.business_name||"Business name not provided";
+    const status=document.createElement("span");status.className="status-chip";status.textContent=verificationStatusLabel(row.status).toUpperCase();
+    const details=document.createElement("div");details.className="verification-meta";
+    details.textContent="Business type: "+(row.business_type||"Not provided")+" • Country: "+(row.country||"Not provided")+" • City: "+(row.city||"Not provided")+" • Method: "+(row.verification_method||"Not provided")+" • Submitted: "+(row.created_at?new Date(row.created_at).toLocaleString():"Unknown");
+    const reference=document.createElement("div");reference.className="verification-meta";
+    reference.textContent="Registration reference: "+(row.registration_reference||"Not provided")+" • Member User ID: "+row.user_id;
+    card.append(title,status,details,reference);
+    if(row.review_note){
+      const note=document.createElement("div");note.className="verification-note";note.textContent="Member-facing review note: "+row.review_note;card.append(note);
+    }
+    const noteLabel=document.createElement("label");noteLabel.textContent="Review note (visible to this member)";
+    const noteInput=document.createElement("textarea");noteInput.maxLength=1000;noteInput.placeholder="Explain the decision or what information is needed";
+    noteInput.value=row.review_note||"";
+    card.append(noteLabel,noteInput);
+    const actions=document.createElement("div");actions.className="verification-actions";
+    const makeAction=(label,nextStatus)=>{
+      const btn=document.createElement("button");btn.type="button";btn.textContent=label;
+      btn.addEventListener("click",()=>updateVerificationStatus(row.id,nextStatus,noteInput.value,btn));
+      actions.append(btn);
+    };
+    if(row.status!=="under_review")makeAction("Mark Under Review","under_review");
+    if(row.status!=="verified")makeAction("Approve / Verify","verified");
+    if(row.status!=="rejected")makeAction("Reject","rejected");
+    if(row.status!=="more_information_required")makeAction("More Information Required","more_information_required");
+    card.append(actions);box.append(card);
+  });
+}
+async function loadVerificationRequests(){
+  const msg=$("adminDashboardMessage"),box=$("verificationRequestList");
+  if(!isSuperAdmin||!currentUser){msg.textContent="Admin access required.";box.replaceChildren();return}
+  msg.textContent="Loading verification requests...";
+  const {data,error}=await db.from("verification_requests")
+    .select("id,user_id,business_name,business_type,country,city,verification_method,registration_reference,status,review_note,created_at,reviewed_at")
+    .order("created_at",{ascending:false});
+  if(error){msg.textContent="Requests load error: "+error.message;return}
+  verificationRequests=data||[];
+  renderVerificationRequests();
+}
+async function updateVerificationStatus(id,status,reviewNote,button){
+  if(!isSuperAdmin||!currentUser){alert("Super Admin access required.");return}
+  if(!["under_review","verified","rejected","more_information_required"].includes(status))return;
+  const confirmation=status==="verified"?"Is business ko Verified approve karna hai?":
+    status==="rejected"?"Is verification request ko Reject karna hai?":
+    status==="more_information_required"?"Member se additional information maangni hai?":"Request ko Under Review mark karna hai?";
+  if(!confirm(confirmation))return;
+  button.disabled=true;
+  const {error}=await db.from("verification_requests").update({
+    status,
+    review_note:(reviewNote||"").trim()||null,
+    reviewed_at:new Date().toISOString()
+  }).eq("id",id);
+  button.disabled=false;
+  if(error){alert("Verification update error: "+error.message);return}
+  await loadVerificationRequests();
+}
+
+async function submitVerificationRequest(){
+  if(!currentUser){message("memberVerificationMessage","Please login to submit a request.");return}
+  const businessName=$("verificationBusinessName").value.trim();
+  const businessType=$("verificationBusinessType").value.trim();
+  const country=$("verificationCountry").value.trim();
+  const city=$("verificationCity").value.trim();
+  const method=$("verificationMethod").value;
+  const reference=$("verificationReference").value.trim();
+  if(businessName.length<2||businessName.length>150)return message("memberVerificationMessage","Business name 2–150 characters ka hona chahiye.");
+  if(businessType.length<2||businessType.length>100)return message("memberVerificationMessage","Business type 2–100 characters ka hona chahiye.");
+  if(country.length<2||country.length>100)return message("memberVerificationMessage","Country enter karein.");
+  if(city.length<2||city.length>100)return message("memberVerificationMessage","City enter karein.");
+  if(reference.length>150)return message("memberVerificationMessage","Registration reference maximum 150 characters ho sakta hai.");
+  const button=$("submitVerificationButton");button.disabled=true;
+  message("memberVerificationMessage","Submitting verification request...");
+  const {error}=await db.from("verification_requests").insert({
+    user_id:currentUser.id,
+    business_name:businessName,
+    business_type:businessType,
+    country,
+    city,
+    verification_method:method,
+    registration_reference:reference||null,
+    status:"pending"
+  });
+  button.disabled=false;
+  if(error){message("memberVerificationMessage","Request submit error: "+error.message);return}
+  message("memberVerificationMessage","Your optional verification request has been submitted. You can track its status below.");
+  $("verificationReference").value="";
+  await loadMyVerificationRequests();
+  if(isSuperAdmin)await loadVerificationRequests();
+}
+async function loadMyVerificationRequests(){
+  const box=$("myVerificationRequests");
+  if(!box)return;
+    if(!currentUser){box.textContent="Please login to view your verification requests.";return}
+  box.textContent="Loading your verification status...";
+  const {data,error}=await db.from("verification_requests")
+    .select("id,business_name,business_type,country,city,verification_method,registration_reference,status,review_note,created_at,reviewed_at")
+    .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){box.textContent="Verification status loading error: "+error.message;return}
+  box.replaceChildren();
+  if(!data||data.length===0){box.textContent="Aapne abhi koi verification request submit nahi ki hai. Request dena optional hai.";return}
+  data.forEach(row=>{
+    const card=document.createElement("article");card.className="verification-card";
+    const title=document.createElement("h3");title.textContent=row.business_name||"Business verification";
+    const status=document.createElement("span");status.className="status-chip";status.textContent=verificationStatusLabel(row.status).toUpperCase();
+    const meta=document.createElement("div");meta.className="verification-meta";
+    meta.textContent="Country: "+(row.country||"Not provided")+" • City: "+(row.city||"Not provided")+" • Type: "+(row.verification_method||"Not provided")+" • Submitted: "+(row.created_at?new Date(row.created_at).toLocaleString():"Unknown");
+    card.append(title,status,meta);
+    if(row.reviewed_at){
+      const reviewed=document.createElement("div");reviewed.className="verification-meta";reviewed.textContent="Last reviewed: "+new Date(row.reviewed_at).toLocaleString();card.append(reviewed);
+    }
+    if(row.review_note){
+      const note=document.createElement("div");note.className="verification-note";note.textContent="TrustMeet review note: "+row.review_note;card.append(note);
+    }
+    box.append(card);
+  });
+}
+
+async function saveProfile(){
+  if(!currentUser)return message("profileMessage","Please login again.");
+  const profile={id:currentUser.id,full_name:$("editName").value.trim(),business_name:$("editBusiness").value.trim(),member_type:$("editType").value,city:$("editCity").value.trim(),business_description:$("editDescription").value.trim(),business_category:$("editCategory").value.trim(),products_services:$("editProducts").value.trim(),business_location:$("editLocation").value.trim()};
+  message("profileMessage","Saving your profile...");
+  const {error}=await db.from("profiles").upsert(profile);
+  if(error)return message("profileMessage","Save error: "+error.message);
+  showMemberPanel(profile);message("profileMessage","Profile saved successfully.");
+}
+
+async function publishBusiness(){
+  if(!currentUser)return message("profileMessage","Please login again.");
+  const listing={
+    user_id:currentUser.id,
+    business_name:$("editBusiness").value.trim(),
+    member_type:$("editType").value,
+    city:$("editCity").value.trim(),
+    business_category:$("editCategory").value.trim(),
+    business_description:$("editDescription").value.trim(),
+    products_services:$("editProducts").value.trim(),
+    is_public:true
+  };
+  if(!listing.business_name||!listing.city)return message("profileMessage","Business name aur city zaroor bharein.");
+  message("profileMessage","Publishing business...");
+  const {error}=await db.from("business_directory").upsert(listing,{onConflict:"user_id"});
+  if(error)return message("profileMessage","Publish error: "+error.message);
+  message("profileMessage","Your business is now public in the directory.");
+  loadDirectory();
+}
+async function hideBusiness(){
+  if(!currentUser)return message("profileMessage","Please login again.");
+  const {error}=await db.from("business_directory").update({is_public:false}).eq("user_id",currentUser.id);
+  if(error)return message("profileMessage","Hide error: "+error.message);
+  message("profileMessage","Your business is hidden from the directory.");
+  loadDirectory();
+}
+let directoryListings=[];
+function filterDirectory(){
+  const name=$("filterName").value.trim().toLowerCase();
+  const city=$("filterCity").value.trim().toLowerCase();
+  const category=$("filterCategory").value.trim().toLowerCase();
+  const memberType=$("filterMemberType").value.trim().toLowerCase();
+  const filtered=directoryListings.filter(item=>
+    (!name||(item.business_name||"").toLowerCase().includes(name))&&
+    (!city||(item.city||"").toLowerCase().includes(city))&&
+    (!category||(item.business_category||"").toLowerCase().includes(category))&&
+    (!memberType||(item.member_type||"").toLowerCase()===memberType)
+  );
+  renderDirectory(filtered);
+}
+function renderDirectory(data){
+  const box=$("directoryCards"),msg=$("directoryMessage"),count=$("directoryCount");
+  if(!box||!msg)return;
+  box.replaceChildren();
+  if(count)count.textContent="Showing "+data.length+" of "+directoryListings.length+" public business(es)";
+  if(directoryListings.length===0){msg.textContent="Abhi koi public business listing nahi hai.";return}
+  if(data.length===0){msg.textContent="No matching businesses found. Try changing or clearing your filters.";return}
+  msg.textContent="Public business listings";
+  data.forEach(item=>{
+    const card=document.createElement("div");card.className="card";
+    const title=document.createElement("h3");title.textContent=item.business_name||"Business";
+    const meta=document.createElement("p");meta.textContent=[item.member_type,item.business_category,item.city].filter(Boolean).join(" • ");
+    const desc=document.createElement("p");desc.textContent=item.business_description||item.products_services||"Business details not provided.";
+    const details=document.createElement("button");details.type="button";details.className="view-details";details.textContent="View Details";details.addEventListener("click",()=>showBusinessDetails(item));
+    card.append(title,meta,desc,details);box.append(card);
+  });
+}
+function showBusinessDetails(item){
+  activeBusiness=item;
+  $("detailBusinessName").textContent=item.business_name||"Business Profile";
+  $("detailMemberType").textContent=item.member_type||"Not provided";
+  $("detailCity").textContent=item.city||"Not provided";
+  $("detailCategory").textContent=item.business_category||"Not provided";
+  $("detailDescription").textContent=item.business_description||"Not provided";
+  $("detailProducts").textContent=item.products_services||"Not provided";
+  $("inquiryFeedback").textContent="";
+  $("inquirySubject").value="";$("inquiryMessage").value="";
+  if(currentUser){
+    $("inquiryForm").classList.remove("hidden");
+    $("inquiryLoginNote").classList.add("hidden");
+    $("inquirySenderName").value=$("viewName").textContent==="-"?"":$("viewName").textContent;
+    if(currentUser.id===item.user_id){
+      $("inquiryForm").classList.add("hidden");
+      $("inquiryFeedback").textContent="Aap apne hi business ko inquiry nahi bhej sakte.";
+    }
+  }else{
+    $("inquiryForm").classList.add("hidden");
+    $("inquiryLoginNote").classList.remove("hidden");
+  }
+  $("businessDetailModal").classList.remove("hidden");
+  document.body.style.overflow="hidden";
+}
+function closeBusinessDetails(event){
+  if(event&&event.target!==$("businessDetailModal"))return;
+  $("businessDetailModal").classList.add("hidden");
+  activeBusiness=null;
+  document.body.style.overflow="";
+}
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeBusinessDetails();});
+function clearDirectoryFilters(){
+  $("filterName").value="";$("filterCity").value="";$("filterCategory").value="";$("filterMemberType").value="";
+  filterDirectory();
+}
+async function loadDirectory(){
+  const msg=$("directoryMessage");
+  if(!$("directoryCards")||!msg)return;
+  msg.textContent="Loading public business listings...";
+  const {data,error}=await db.from("business_directory")
+    .select("user_id,business_name,member_type,city,business_category,business_description,products_services")
+    .eq("is_public",true).order("created_at",{ascending:false});
+  if(error){msg.textContent="Directory loading error: "+error.message;return}
+  directoryListings=data||[];
+  filterDirectory();
+}
+
+async function sendBusinessInquiry(){
+  if(!currentUser){$("inquiryFeedback").textContent="Please login to send an inquiry.";return}
+  if(!activeBusiness||!activeBusiness.user_id){$("inquiryFeedback").textContent="Business owner details unavailable. Please refresh the directory.";return}
+  if(currentUser.id===activeBusiness.user_id){$("inquiryFeedback").textContent="You cannot send an inquiry to your own business.";return}
+  const senderName=$("inquirySenderName").value.trim();
+  const subject=$("inquirySubject").value.trim();
+  const body=$("inquiryMessage").value.trim();
+  if(senderName.length<2||senderName.length>100)return $("inquiryFeedback").textContent="Name 2 se 100 characters ka hona chahiye.";
+  if(subject.length<3||subject.length>150)return $("inquiryFeedback").textContent="Subject 3 se 150 characters ka hona chahiye.";
+  if(body.length<10||body.length>3000)return $("inquiryFeedback").textContent="Message 10 se 3000 characters ka hona chahiye.";
+  const button=$("sendInquiryButton");button.disabled=true;
+    $("inquiryFeedback").textContent="Sending inquiry...";
+  const {error}=await db.from("business_inquiries").insert({
+    business_owner_id:activeBusiness.user_id,
+    sender_user_id:currentUser.id,
+    business_name:activeBusiness.business_name||"Business",
+    sender_name:senderName,
+    subject:subject,
+    message:body
+  });
+  button.disabled=false;
+  if(error){$("inquiryFeedback").textContent="Inquiry send error: "+error.message;return}
+  $("inquiryFeedback").textContent="Inquiry successfully sent. Business owner can view it in their TrustMeet Inbox.";
+  $("inquirySubject").value="";$("inquiryMessage").value="";
+  loadInquiries();
+}
+async function loadInquiries(){
+  const box=$("inquiryInboxList");
+  if(!box)return;
+  if(!currentUser){box.textContent="Please login to view your inquiries.";return}
+  box.textContent="Loading inquiries...";
+  const {data,error}=await db.from("business_inquiries").select("*")
+    .or("sender_user_id.eq."+currentUser.id+",business_owner_id.eq."+currentUser.id)
+    .order("created_at",{ascending:false});
+  if(error){box.textContent="Inbox loading error: "+error.message;return}
+  box.replaceChildren();
+  if(!data||data.length===0){box.textContent="Abhi koi inquiry nahi hai.";return}
+  data.forEach(item=>{
+    const card=document.createElement("div");card.className="inquiry-item";
+    const heading=document.createElement("h4");heading.textContent=item.business_name||"Business Inquiry";
+    const direction=document.createElement("div");direction.className="inquiry-meta";
+    const received=item.business_owner_id===currentUser.id;
+    direction.textContent=(received?"Received from: ":"Sent by you: ")+(received?(item.sender_name||"TrustMeet member"):"You")+" • "+new Date(item.created_at).toLocaleString();
+    const subject=document.createElement("p");subject.textContent="Subject: "+(item.subject||"");
+    const body=document.createElement("p");body.textContent=item.message||"";
+    const status=document.createElement("div");status.className="inquiry-meta";status.textContent="Status: "+(item.status||"new").toUpperCase();
+    card.append(heading,direction,subject,body,status);
+
+    if(item.owner_reply){
+      const replyWrap=document.createElement("div");replyWrap.className="inquiry-reply";
+      const replyTitle=document.createElement("strong");replyTitle.textContent="Business owner reply";
+      const replyText=document.createElement("div");replyText.className="inquiry-reply-text";replyText.textContent=item.owner_reply;
+      replyWrap.append(replyTitle,replyText);card.append(replyWrap);
+    }
+
+    if(received){
+      const label=document.createElement("label");label.textContent="Update status";
+      const select=document.createElement("select");
+      ["new","read","replied","closed"].forEach(value=>{
+        const option=document.createElement("option");option.value=value;option.textContent=value.charAt(0).toUpperCase()+value.slice(1);select.append(option);
+      });
+      select.value=["new","read","replied","closed"].includes(item.status)?item.status:"new";
+      select.addEventListener("change",()=>updateInquiryStatus(item.id,select.value,select));
+      card.append(label,select);
+
+      const replyBox=document.createElement("div");replyBox.className="inquiry-reply";
+      const replyLabel=document.createElement("label");replyLabel.textContent="Reply to this inquiry";
+      const textarea=document.createElement("textarea");textarea.maxLength=3000;textarea.minLength=2;textarea.placeholder="Write your reply (2–3000 characters)";
+      textarea.value=item.owner_reply||"";
+      const send=document.createElement("button");send.type="button";send.textContent=item.owner_reply?"Update Reply":"Send Reply";
+      send.addEventListener("click",()=>saveInquiryReply(item.id,textarea.value,send));
+      replyBox.append(replyLabel,textarea,send);card.append(replyBox);
+    }
+    box.append(card);
+  });
+}
+async function updateInquiryStatus(id,status,control){
+  control.disabled=true;
+  const {error}=await db.from("business_inquiries").update({status}).eq("id",id).eq("business_owner_id",currentUser.id);
+  control.disabled=false;
+  if(error){alert("Status update error: "+error.message);return}
+  loadInquiries();
+}
+async function saveInquiryReply(id,reply,button){
+  const cleanReply=reply.trim();
+  if(cleanReply.length<2||cleanReply.length>3000){alert("Reply 2 se 3000 characters ka hona chahiye.");return}
+  button.disabled=true;button.textContent="Sending...";
+  const {error}=await db.from("business_inquiries").update({
+    owner_reply:cleanReply,
+    replied_at:new Date().toISOString(),
+    status:"replied"
+  }).eq("id",id).eq("business_owner_id",currentUser.id);
+  button.disabled=false;
+  if(error){button.textContent="Send Reply";alert("Reply save error: "+error.message);return}
+  loadInquiries();
+}
+
+
+// Product & Service Catalogue
+let publicCatalogueListings = [];
+let editingCatalogueId = null;
+
+function setCatalogueLoginState(){
+  const loggedIn=!!currentUser;
+  $("catalogueLoginNotice").classList.toggle("hidden",loggedIn);
+  $("catalogueEditor").classList.toggle("hidden",!loggedIn);
+  if(loggedIn)loadMyCatalogueListings();
+}
+function filterCatalogue(){
+  const term=$("catalogueSearch").value.trim().toLowerCase();
+  const category=$("catalogueCategoryFilter").value.trim().toLowerCase();
+  const city=$("catalogueCityFilter").value.trim().toLowerCase();
+  const type=$("catalogueTypeFilter").value;
+  const filtered=publicCatalogueListings.filter(item=>
+    (!term||((item.title||"")+" "+(item.description||"")).toLowerCase().includes(term))&&
+    (!category||(item.category||"").toLowerCase().includes(category))&&
+    (!city||(item.city||"").toLowerCase().includes(city))&&
+    (!type||item.listing_type===type)
+  );
+  renderCatalogue(filtered);
+}
+function renderCatalogue(items){
+  const box=$("catalogueCards"),msg=$("catalogueMessage");
+  box.replaceChildren();
+  $("catalogueCount").textContent="Showing "+items.length+" of "+publicCatalogueListings.length+" public listing(s)";
+  if(publicCatalogueListings.length===0){msg.textContent="Abhi koi public product ya service listing nahi hai.";return}
+  if(items.length===0){msg.textContent="No matching listings found. Search filters badal kar dekhein.";return}
+  msg.textContent="Public catalogue listings";
+  items.forEach(item=>{
+    const card=document.createElement("article");card.className="catalogue-card";
+    const heading=document.createElement("h3");heading.textContent=item.title||"Untitled listing";
+    const kind=document.createElement("div");kind.className="catalogue-meta";kind.textContent=(item.listing_type||"").toUpperCase()+" • "+(item.category||"Uncategorised")+(item.city?" • "+item.city:"");
+    const description=document.createElement("p");description.textContent=item.description||"Description not provided.";
+    card.append(heading,kind,description);
+    if(item.price!==null&&item.price!==undefined){
+      const price=document.createElement("div");price.className="catalogue-price";
+      const amount=Number(item.price);
+      price.textContent=Number.isFinite(amount)?new Intl.NumberFormat("en-IN",{style:"currency",currency:item.currency||"INR",maximumFractionDigits:2}).format(amount):"Price on request";
+      if(item.unit)price.textContent+=" / "+item.unit;
+      card.append(price);
+    }else{
+      const price=document.createElement("div");price.className="catalogue-meta";price.textContent="Price on request";card.append(price);
+    }
+    box.append(card);
+  });
+}
+async function loadPublicCatalogue(){
+  const msg=$("catalogueMessage");if(!msg)return;
+  msg.textContent="Loading public catalogue...";
+  const {data,error}=await db.from("product_catalogue")
+    .select("id,user_id,listing_type,title,category,description,price,currency,unit,city,created_at")
+    .eq("is_public",true).order("created_at",{ascending:false});
+  if(error){msg.textContent="Catalogue loading error: "+error.message;return}
+  publicCatalogueListings=data||[];
+  filterCatalogue();
+}
+async function loadMyCatalogueListings(){
+  const box=$("myCatalogueListings");if(!box)return;
+  if(!currentUser){box.textContent="Please login.";return}
+  box.textContent="Loading your listings...";
+  const {data,error}=await db.from("product_catalogue").select("*")
+      .eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  if(error){box.textContent="Your listings loading error: "+error.message;return}
+  box.replaceChildren();
+  if(!data||data.length===0){box.textContent="Aapne abhi koi listing add nahi ki hai.";return}
+  data.forEach(item=>{
+    const card=document.createElement("div");card.className="catalogue-card";
+    const title=document.createElement("h3");title.textContent=item.title;
+    const meta=document.createElement("div");meta.className="catalogue-meta";
+    meta.textContent=item.listing_type.toUpperCase()+" • "+item.category+" • "+(item.is_public?"PUBLIC":"PRIVATE");
+    const desc=document.createElement("p");desc.textContent=item.description||"No description";
+    const actions=document.createElement("div");actions.className="catalogue-actions";
+    const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Edit";
+    edit.addEventListener("click",()=>editCatalogueListing(item));
+    const visibility=document.createElement("button");visibility.type="button";visibility.textContent=item.is_public?"Make Private":"Make Public";
+    visibility.addEventListener("click",()=>toggleCatalogueVisibility(item));
+    const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="Delete";
+    remove.addEventListener("click",()=>deleteCatalogueListing(item.id));
+    actions.append(edit,visibility,remove);card.append(title,meta,desc,actions);box.append(card);
+  });
+}
+function editCatalogueListing(item){
+  editingCatalogueId=item.id;
+  $("listingType").value=item.listing_type;$("listingTitle").value=item.title||"";
+  $("listingCategory").value=item.category||"";$("listingDescription").value=item.description||"";
+  $("listingPrice").value=item.price??"";$("listingUnit").value=item.unit||"";$("listingCity").value=item.city||"";
+  $("catalogueFormTitle").textContent="Edit Product or Service";
+  $("saveListingButton").textContent="Update Listing";
+  $("cancelListingEdit").classList.remove("hidden");
+  $("catalogueFormMessage").textContent="Editing your listing.";
+  $("catalogueFormTitle").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function resetCatalogueForm(){
+  editingCatalogueId=null;
+  ["listingTitle","listingCategory","listingDescription","listingPrice","listingUnit","listingCity"].forEach(id=>$(id).value="");
+  $("listingCurrency").value="INR";
+  $("listingType").value="product";$("catalogueFormTitle").textContent="Add a Product or Service";
+  $("saveListingButton").textContent="Save Listing";$("cancelListingEdit").classList.add("hidden");
+  $("catalogueFormMessage").textContent="";
+}
+async function saveCatalogueListing(){
+  if(!currentUser){$("catalogueFormMessage").textContent="Please login again.";return}
+  const title=$("listingTitle").value.trim(),category=$("listingCategory").value.trim();
+  const description=$("listingDescription").value.trim(),priceText=$("listingPrice").value.trim();
+  const price=priceText===""?null:Number(priceText);
+  if(title.length<2||title.length>150){$("catalogueFormMessage").textContent="Name 2 se 150 characters hona chahiye.";return}
+  if(category.length<2||category.length>100){$("catalogueFormMessage").textContent="Category 2 se 100 characters honi chahiye.";return}
+  if(description.length>1500){$("catalogueFormMessage").textContent="Description maximum 1500 characters ho sakta hai.";return}
+  if(price!==null&&(!Number.isFinite(price)||price<0||price>9999999999)){$("catalogueFormMessage").textContent="Valid non-negative price enter karein.";return}
+  const payload={user_id:currentUser.id,listing_type:$("listingType").value,title,category,description:description||null,price,currency:$("listingCurrency").value,unit:$("listingUnit").value.trim()||null,city:$("listingCity").value.trim()||null,updated_at:new Date().toISOString()};
+  const button=$("saveListingButton");button.disabled=true;
+  $("catalogueFormMessage").textContent="Saving listing...";
+  let result;
+  if(editingCatalogueId){
+    result=await db.from("product_catalogue").update(payload).eq("id",editingCatalogueId).eq("user_id",currentUser.id);
+  }else{
+    payload.is_public=false;
+    result=await db.from("product_catalogue").insert(payload);
+  }
+  button.disabled=false;
+  if(result.error){$("catalogueFormMessage").textContent="Save error: "+result.error.message;return}
+  $("catalogueFormMessage").textContent=editingCatalogueId?"Listing updated.":"Listing saved privately. You can make it public when ready.";
+  resetCatalogueForm();await loadMyCatalogueListings();await loadPublicCatalogue();
+}
+async function toggleCatalogueVisibility(item){
+  const next=!item.is_public;
+  const {error}=await db.from("product_catalogue").update({is_public:next,updated_at:new Date().toISOString()})
+    .eq("id",item.id).eq("user_id",currentUser.id);
+  if(error){alert("Visibility update error: "+error.message);return}
+  await loadMyCatalogueListings();await loadPublicCatalogue();
+}
+async function deleteCatalogueListing(id){
+  if(!confirm("Is listing ko delete karna hai?"))return;
+  const {error}=await db.from("product_catalogue").delete().eq("id",id).eq("user_id",currentUser.id);
+  if(error){alert("Delete error: "+error.message);return}
+  await loadMyCatalogueListings();await loadPublicCatalogue();
+}
+
+async function logOut(){
+  const {error}=await db.auth.signOut();
+  if(error)return message("profileMessage","Logout error: "+error.message);
+  currentUser=null;isSuperAdmin=false;setCatalogueLoginState();$("adminNavLink").classList.add("hidden");$("adminDashboard").classList.add("hidden");$("memberPanel").classList.add("hidden");$("authBox").classList.remove("hidden");showLogin();message("authMessage","You have logged out successfully.");
+}
+async function checkSession(){
+  const {data,error}=await db.auth.getSession();
+  if(error){message("authMessage",error.message);return}
+  const isRecovery=window.location.hash.includes("type=recovery");
+  if(isRecovery){
+    showRecoveryPasswordForm();
+    return;
+  }
+  if(data.session){currentUser=data.session.user;await loadProfile(currentUser)}
+}
+checkSession();
+["filterName","filterCity","filterCategory","filterMemberType"].forEach(id=>$(id).addEventListener(id==="filterMemberType"?"change":"input",filterDirectory));
+loadDirectory();
+["catalogueSearch","catalogueCategoryFilter","catalogueCityFilter","catalogueTypeFilter"].forEach(id=>$(id).addEventListener(id==="catalogueTypeFilter"?"change":"input",filterCatalogue));
+loadPublicCatalogue();
+$("verificationStatusFilter").addEventListener("change",renderVerificationRequests);
+setCatalogueLoginState();
+</script>
+</body>
+</html>
