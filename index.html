@@ -177,6 +177,41 @@ section{scroll-margin-top:95px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
+
+/* Phase 2 homepage sections: lightweight CSS only, no new libraries or app logic. */
+.phase2-section{position:relative;overflow:hidden}
+.phase2-kicker{display:inline-block;color:#9a742b;font-size:11px;font-weight:900;letter-spacing:2.2px;text-transform:uppercase;margin-bottom:12px}
+.phase2-heading{text-align:center;color:var(--navy);font-size:clamp(27px,3.5vw,38px);margin:0 0 12px;letter-spacing:-.7px}
+.phase2-subtitle{max-width:760px;margin:0 auto 34px;text-align:center;color:#5e6a7d;line-height:1.8}
+.steps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:1120px;margin:0 auto}
+.step-card{position:relative;background:linear-gradient(145deg,#fff,#f8f6f0);border:1px solid #e8dfca;border-radius:18px;padding:28px 24px;box-shadow:0 14px 34px #071a3210;transition:transform .25s,box-shadow .25s}
+.step-card:hover{transform:translateY(-6px);box-shadow:0 22px 42px #071a321c}
+.step-number{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#f5dfa0,#c99d48);color:#10233d;font-weight:900;font-size:17px;box-shadow:0 5px 0 #94702f;margin-bottom:20px}
+.step-card h3{margin:0 0 10px;color:var(--navy);font-size:19px}
+.step-card p{margin:0;color:#5c687b;line-height:1.75;font-size:14px}
+.trust-panel{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;padding:clamp(25px,5vw,48px);border-radius:24px;background:radial-gradient(circle at 85% 15%,#24486c 0,#102b4d 38%,#06152b 78%);color:#fff;box-shadow:0 22px 55px #06152b26}
+.trust-panel h2{font-size:clamp(26px,3.5vw,38px);line-height:1.15;margin:0 0 16px;color:#fff}
+.trust-panel p{color:#d6dfeb;line-height:1.8;margin:0 0 14px}
+.trust-points{display:grid;gap:12px}
+.trust-point{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid #ffffff24;border-radius:13px;background:#ffffff0a;color:#eaf0f7;font-size:14px;line-height:1.6}
+.trust-check{flex:0 0 25px;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#d9b45f;color:#10233d;font-weight:900}
+.phase2-cta{padding:44px 20px;text-align:center;background:linear-gradient(110deg,#f7f3e9,#fff 50%,#f1e8d3)}
+.phase2-cta h2{color:var(--navy);font-size:clamp(25px,3vw,34px);margin:0 0 10px}
+.phase2-cta p{color:#5c687b;line-height:1.7;margin:0 auto 18px;max-width:650px}
+.footer-inner{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:30px;text-align:left}
+.footer-brand p{max-width:390px;color:#c5cfdd;font-size:13px;line-height:1.8}
+.footer-col h3{color:var(--gold-light);font-size:13px;letter-spacing:1px;text-transform:uppercase;margin:4px 0 14px}
+.footer-col a{display:block;width:fit-content;color:#e6ebf2;text-decoration:none;font-size:13px;margin:10px 0}
+.footer-col a:hover{color:var(--gold-light)}
+.footer-bottom{border-top:1px solid #ffffff20;margin-top:28px;padding-top:18px;text-align:center}
+@media(max-width:760px){
+ .steps-grid{grid-template-columns:1fr}
+ .trust-panel{grid-template-columns:1fr;gap:20px}
+ .footer-inner{grid-template-columns:1fr 1fr;gap:22px}
+ .footer-brand{grid-column:1/-1}
+}
+@media(max-width:460px){.footer-inner{grid-template-columns:1fr}.footer-brand{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -217,6 +252,18 @@ section{scroll-margin-top:95px}
   <p>Meet the people behind businesses, explore partnerships and grow your professional network.</p>
 </div>
 
+
+<section class="phase2-section" id="how-it-works">
+  <span class="phase2-kicker" style="display:block;text-align:center">A simple way to connect</span>
+  <h2 class="phase2-heading">How TrustMeet Works</h2>
+  <p class="phase2-subtitle">Create your business presence, discover relevant members and start meaningful conversations — all in one business networking community.</p>
+  <div class="steps-grid">
+    <article class="step-card"><div class="step-number">01</div><h3>Create Your Profile</h3><p>Join TrustMeet and introduce yourself, your business and the products or services you offer.</p></article>
+    <article class="step-card"><div class="step-number">02</div><h3>Discover Opportunities</h3><p>Explore public business profiles and member-shared products or services using the directory and catalogue.</p></article>
+    <article class="step-card"><div class="step-number">03</div><h3>Start a Conversation</h3><p>Send a business inquiry through TrustMeet and manage your sent and received inquiries from your account.</p></article>
+  </div>
+</section>
+
 <section class="community" id="community">
   <h2 class="section-title">Our Business Community</h2>
   <div class="cards">
@@ -226,6 +273,24 @@ section{scroll-margin-top:95px}
     <div class="card"><h3>Manufacturers</h3><p>Present your manufacturing business and capabilities.</p></div>
     <div class="card"><h3>Wholesalers</h3><p>Connect with buyers and business partners.</p></div>
     <div class="card"><h3>Entrepreneurs</h3><p>Grow your professional business network.</p></div>
+  </div>
+</section>
+
+
+<section class="phase2-section" id="trust-and-transparency" style="padding-top:24px;padding-bottom:70px">
+  <div class="trust-panel">
+    <div>
+      <span class="phase2-kicker" style="color:#f0d58e">Trust through transparency</span>
+      <h2>Business visibility stays in your control.</h2>
+      <p>TrustMeet is designed to help members present their businesses while keeping personal account information private. You decide whether your business listing is public or hidden.</p>
+      <p>Business verification is optional. A verified status is shown only after TrustMeet review; submitting a request does not itself mean a business is verified.</p>
+      <a class="btn" href="#account">Join the Community ↗</a>
+    </div>
+    <div class="trust-points">
+      <div class="trust-point"><span class="trust-check">✓</span><span><b>Member-controlled directory</b><br>Choose when your business profile appears publicly.</span></div>
+      <div class="trust-point"><span class="trust-check">✓</span><span><b>Private member account</b><br>Personal account details are not part of the public business listing.</span></div>
+      <div class="trust-point"><span class="trust-check">✓</span><span><b>Optional business review</b><br>Verification requests can be submitted and tracked in your account.</span></div>
+    </div>
   </div>
 </section>
 
@@ -349,6 +414,14 @@ section{scroll-margin-top:95px}
   </div>
 </section>
 
+
+<div class="phase2-cta">
+  <h2>Your Next Business Connection Starts Here.</h2>
+  <p>Build your profile, explore the community and connect with people behind real businesses.</p>
+  <a class="btn hero-cta" href="#account" onclick="showSignup()">Join TrustMeet ↗</a>
+  <a class="btn secondary" href="#directory">Explore Businesses</a>
+</div>
+
 <section id="account">
   <div class="container" id="authBox">
     <h2 class="section-title">Join TrustMeet</h2>
@@ -469,9 +542,27 @@ section{scroll-margin-top:95px}
 </main>
 
 <footer>
-  <div class="logo">TRUST<span class="gold">MEET</span></div>
-  REAL PEOPLE. REAL BUSINESSES. MEANINGFUL CONNECTIONS.
-  <p class="small">© 2026 TrustMeet. All rights reserved.</p>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo">TRUST<span class="gold">MEET</span></div>
+      <p>REAL PEOPLE. REAL BUSINESSES. MEANINGFUL CONNECTIONS.<br>A business networking community for buyers, sellers, suppliers, manufacturers, wholesalers and entrepreneurs.</p>
+    </div>
+    <div class="footer-col">
+      <h3>Explore</h3>
+      <a href="#about">About TrustMeet</a>
+      <a href="#community">Our Community</a>
+      <a href="#directory">Business Directory</a>
+      <a href="#catalogue">Products &amp; Services</a>
+    </div>
+    <div class="footer-col">
+      <h3>Get Connected</h3>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#trust-and-transparency">Trust &amp; Transparency</a>
+      <a href="#account" onclick="showLogin()">Member Login</a>
+      <a href="#account" onclick="showSignup()">Join TrustMeet</a>
+    </div>
+  </div>
+  <div class="footer-bottom"><p class="small">© 2026 TrustMeet. All rights reserved.</p></div>
 </footer>
 
 <script>
